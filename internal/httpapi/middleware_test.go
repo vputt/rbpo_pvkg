@@ -40,6 +40,11 @@ type registrarStub struct {
 	authorID int64
 	received domain.Item
 	err      error
+	// Ответы на чтение задаются тестом; роль, с которой сценарий позвали, запоминается.
+	catalog  []domain.Item
+	card     domain.Item
+	readRole string
+	readErr  error
 }
 
 func (s *registrarStub) Register(ctx context.Context, item domain.Item, authorID int64) (domain.Item, error) {
@@ -56,11 +61,28 @@ func (s *registrarStub) Register(ctx context.Context, item domain.Item, authorID
 	return item, nil
 }
 
+func (s *registrarStub) Catalog(ctx context.Context, role string) ([]domain.Item, error) {
+	s.calls++
+	s.readRole = role
+	return s.catalog, s.readErr
+}
+
+func (s *registrarStub) Card(ctx context.Context, role string, id int64) (domain.Item, error) {
+	s.calls++
+	s.readRole = role
+	if s.readErr != nil {
+		return domain.Item{}, s.readErr
+	}
+	card := s.card
+	card.ID = id
+	return card, nil
+}
+
 func staffIdentity(userID int64) *identifierStub {
 	return &identifierStub{identity: domain.Identity{UserID: userID, Role: domain.RoleStaff}}
 }
 
-func protectedRequest(t *testing.T, identifier Identifier, registrar ItemRegistrar, authorization, body string) *httptest.ResponseRecorder {
+func protectedRequest(t *testing.T, identifier Identifier, registrar ItemService, authorization, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	router := NewRouter(Dependencies{
 		Items:    NewItemHandlers(registrar),
@@ -208,6 +230,10 @@ func TestOpenRoutesNeedNoToken(t *testing.T) {
 		{http.MethodPost, "/api/auth/login", `{"login":"demo-user","password":"wrong-password-0001"}`, false, http.StatusUnauthorized},
 		{http.MethodPost, "/api/items", validItemBody, false, http.StatusUnauthorized},
 		{http.MethodPost, "/api/items", validItemBody, true, http.StatusCreated},
+		{http.MethodGet, "/api/items", "", false, http.StatusUnauthorized},
+		{http.MethodGet, "/api/items", "", true, http.StatusOK},
+		{http.MethodGet, "/api/items/1", "", false, http.StatusUnauthorized},
+		{http.MethodGet, "/api/items/1", "", true, http.StatusOK},
 	}
 	for _, testCase := range cases {
 		request := httptest.NewRequest(testCase.method, testCase.path, strings.NewReader(testCase.body))
@@ -220,9 +246,9 @@ func TestOpenRoutesNeedNoToken(t *testing.T) {
 			t.Errorf("%s %s (token: %v): status = %d, want %d", testCase.method, testCase.path, testCase.token, response.Code, testCase.want)
 		}
 	}
-	// Открытые маршруты сессию не проверяют: проверка сработала ровно один раз -
-	// на защищённом запросе с токеном.
-	if identifier.calls != 1 {
-		t.Fatalf("session check calls = %d, want 1", identifier.calls)
+	// Открытые маршруты сессию не проверяют: проверка сработала ровно три раза -
+	// на трёх защищённых запросах с токеном.
+	if identifier.calls != 3 {
+		t.Fatalf("session check calls = %d, want 3", identifier.calls)
 	}
 }

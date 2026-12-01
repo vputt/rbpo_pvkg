@@ -4,13 +4,19 @@ package postgres_test
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/vputt/rbpo_pvkg/internal/domain"
 )
+
+const secondItemRequestBody = `{"category":"зонт","public_description":"синий зонт-автомат","found_place":"гардероб","found_at":"2026-12-01T09:00:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114"}`
 
 // TestStaffOnlyItemRegistration закрывает часть критерия SR-01 про регистрацию находки
 // и часть SR-06 про служебные поля: проверка идёт через настоящий роутер и настоящую базу.
@@ -97,4 +103,128 @@ func loginToken(t *testing.T, pool *pgxpool.Pool, login string) string {
 		t.Fatalf("login %s: %v", login, err)
 	}
 	return result.Token
+}
+
+// TestCatalogHidesPrivateDataFromUser закрывает часть критерия приёмки SR-05: в каталоге
+// и в карточке находки обычный пользователь не получает ни места хранения, ни закрытых
+// признаков - ни именами полей, ни значениями. Проверка идёт по сырому телу ответа.
+func TestCatalogHidesPrivateDataFromUser(t *testing.T) {
+	pool := prepareDatabase(t)
+	ctx := context.Background()
+	createTrainingStaff(t, pool)
+	createTrainingUser(t, pool)
+	router := productRouter(pool)
+
+	staffToken := loginToken(t, pool, "demo-staff")
+	userToken := loginToken(t, pool, "demo-user")
+
+	availableID := registerItem(t, router, staffToken, itemRequestBody)
+	reservedID := registerItem(t, router, staffToken, secondItemRequestBody)
+	if _, err := pool.Exec(ctx, `UPDATE items SET status = $2 WHERE id = $1`, reservedID, domain.StatusReserved); err != nil {
+		t.Fatalf("reserve the second card: %v", err)
+	}
+
+	t.Run("каталог пользователя без закрытых сведений", func(t *testing.T) {
+		response := readCall(router, "Bearer "+userToken, "/api/items")
+		if response.Code != http.StatusOK {
+			t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+		}
+		body := response.Body.String()
+		assertNoPrivateData(t, body)
+		if !strings.Contains(body, `"category":"телефон"`) {
+			t.Fatalf("открытые поля должны остаться: %s", body)
+		}
+	})
+
+	t.Run("зарезервированная находка в каталог пользователя не попадает", func(t *testing.T) {
+		body := readCall(router, "Bearer "+userToken, "/api/items").Body.String()
+		if strings.Contains(body, fmt.Sprintf(`"item_id":%d`, reservedID)) {
+			t.Fatalf("каталог пользователя содержит зарезервированную находку: %s", body)
+		}
+		if !strings.Contains(body, fmt.Sprintf(`"item_id":%d`, availableID)) {
+			t.Fatalf("доступная находка должна быть в каталоге: %s", body)
+		}
+	})
+
+	t.Run("карточка пользователю без закрытых сведений", func(t *testing.T) {
+		response := readCall(router, "Bearer "+userToken, fmt.Sprintf("/api/items/%d", availableID))
+		if response.Code != http.StatusOK {
+			t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
+		}
+		assertNoPrivateData(t, response.Body.String())
+	})
+
+	t.Run("карточка недоступной находки пользователю - 404", func(t *testing.T) {
+		response := readCall(router, "Bearer "+userToken, fmt.Sprintf("/api/items/%d", reservedID))
+		if response.Code != http.StatusNotFound {
+			t.Fatalf("status = %d, want %d", response.Code, http.StatusNotFound)
+		}
+	})
+
+	t.Run("сотрудник видит все находки целиком", func(t *testing.T) {
+		body := readCall(router, "Bearer "+staffToken, "/api/items").Body.String()
+		for _, wanted := range []string{"storage_location", "private_marks", "сейф 7, полка 3", "гравировка ВМ-114", fmt.Sprintf(`"item_id":%d`, reservedID)} {
+			if !strings.Contains(body, wanted) {
+				t.Errorf("каталог сотрудника должен содержать %q: %s", wanted, body)
+			}
+		}
+
+		card := readCall(router, "Bearer "+staffToken, fmt.Sprintf("/api/items/%d", reservedID))
+		if card.Code != http.StatusOK {
+			t.Fatalf("карточка зарезервированной находки сотруднику: status = %d, want %d", card.Code, http.StatusOK)
+		}
+		if !strings.Contains(card.Body.String(), "private_marks") {
+			t.Fatalf("сотрудник должен видеть закрытые признаки: %s", card.Body.String())
+		}
+	})
+
+	t.Run("без токена - 401", func(t *testing.T) {
+		for _, path := range []string{"/api/items", fmt.Sprintf("/api/items/%d", availableID)} {
+			if code := readCall(router, "", path).Code; code != http.StatusUnauthorized {
+				t.Errorf("%s: status = %d, want %d", path, code, http.StatusUnauthorized)
+			}
+		}
+	})
+
+	t.Run("неизвестная находка - 404 обеим ролям", func(t *testing.T) {
+		for _, token := range []string{userToken, staffToken} {
+			if code := readCall(router, "Bearer "+token, "/api/items/100000").Code; code != http.StatusNotFound {
+				t.Errorf("status = %d, want %d", code, http.StatusNotFound)
+			}
+		}
+	})
+}
+
+func assertNoPrivateData(t *testing.T, body string) {
+	t.Helper()
+	for _, forbidden := range []string{"storage_location", "private_marks", "сейф 7, полка 3", "гравировка ВМ-114", "created_by"} {
+		if strings.Contains(body, forbidden) {
+			t.Errorf("ответ пользователю содержит %q: %s", forbidden, body)
+		}
+	}
+}
+
+func registerItem(t *testing.T, router http.Handler, staffToken, body string) int64 {
+	t.Helper()
+	response := protectedCall(router, "Bearer "+staffToken, body)
+	if response.Code != http.StatusCreated {
+		t.Fatalf("register the card: status = %d, body %s", response.Code, response.Body.String())
+	}
+	var created struct {
+		ItemID int64 `json:"item_id"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &created); err != nil {
+		t.Fatalf("decode the created card: %v", err)
+	}
+	return created.ItemID
+}
+
+func readCall(router http.Handler, authorization, path string) *httptest.ResponseRecorder {
+	request := httptest.NewRequest(http.MethodGet, path, nil)
+	if authorization != "" {
+		request.Header.Set("Authorization", authorization)
+	}
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	return response
 }

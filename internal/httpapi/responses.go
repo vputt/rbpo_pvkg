@@ -15,6 +15,7 @@ const (
 	codeTooManyAttempts    = "too_many_attempts"
 	codeUnauthorized       = "unauthorized"
 	codeForbidden          = "forbidden"
+	codeNotFound           = "not_found"
 	codeInternalError      = "internal_error"
 )
 
@@ -22,6 +23,7 @@ const (
 	messageInternalError = "внутренняя ошибка"
 	messageUnauthorized  = "требуется действующий токен сессии"
 	messageForbidden     = "операция доступна только сотруднику"
+	messageItemNotFound  = "находка не найдена"
 )
 
 // writeError отдаёт тело ошибки в одном виде на весь API. Подробности сюда не попадают:

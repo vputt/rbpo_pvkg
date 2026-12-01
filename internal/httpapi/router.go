@@ -56,6 +56,8 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 		authenticated := Authenticate(deps.Identify)
 		staffOnly := RequireRole(domain.RoleStaff)
 		router.Handle("POST /api/items", authenticated(staffOnly(http.HandlerFunc(deps.Items.Create))))
+		router.Handle("GET /api/items", authenticated(http.HandlerFunc(deps.Items.List)))
+		router.Handle("GET /api/items/{id}", authenticated(http.HandlerFunc(deps.Items.Card)))
 	}
 	return router
 }

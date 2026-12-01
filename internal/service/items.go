@@ -61,3 +61,20 @@ func (s *Items) Register(ctx context.Context, item domain.Item, authorID int64) 
 	item.CreatedBy = authorID
 	return s.repository.Create(ctx, item)
 }
+
+// Catalog и Card выбирают состав по роли уже на уровне запроса: сотруднику - полные
+// строки, обычному пользователю - только публичные колонки и только находки в состоянии
+// `available`. Второй уровень ограничения - структура ответа в пакете dto (D-02).
+func (s *Items) Catalog(ctx context.Context, role string) ([]domain.Item, error) {
+	if role == domain.RoleStaff {
+		return s.repository.List(ctx)
+	}
+	return s.repository.ListAvailablePublic(ctx)
+}
+
+func (s *Items) Card(ctx context.Context, role string, id int64) (domain.Item, error) {
+	if role == domain.RoleStaff {
+		return s.repository.ByID(ctx, id)
+	}
+	return s.repository.AvailablePublicByID(ctx, id)
+}

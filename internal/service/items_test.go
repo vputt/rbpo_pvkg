@@ -13,6 +13,7 @@ import (
 type itemRepositoryStub struct {
 	calls   int
 	saved   domain.Item
+	used    string
 	failure error
 }
 
@@ -26,12 +27,26 @@ func (s *itemRepositoryStub) Create(ctx context.Context, item domain.Item) (doma
 	return item, nil
 }
 
+// used запоминает, каким методом хранилища воспользовался сценарий: именно выбор метода
+// определяет, выбираются ли закрытые колонки запросом.
 func (s *itemRepositoryStub) ByID(ctx context.Context, id int64) (domain.Item, error) {
-	return domain.Item{}, domain.ErrItemNotFound
+	s.used = "ByID"
+	return domain.Item{ID: id, Status: domain.StatusReserved, PrivateMarks: "гравировка"}, nil
 }
 
 func (s *itemRepositoryStub) List(ctx context.Context) ([]domain.Item, error) {
-	return nil, nil
+	s.used = "List"
+	return []domain.Item{{ID: 1, Status: domain.StatusReserved, PrivateMarks: "гравировка"}}, nil
+}
+
+func (s *itemRepositoryStub) AvailablePublicByID(ctx context.Context, id int64) (domain.Item, error) {
+	s.used = "AvailablePublicByID"
+	return domain.Item{ID: id, Status: domain.StatusAvailable}, nil
+}
+
+func (s *itemRepositoryStub) ListAvailablePublic(ctx context.Context) ([]domain.Item, error) {
+	s.used = "ListAvailablePublic"
+	return []domain.Item{{ID: 1, Status: domain.StatusAvailable}}, nil
 }
 
 func draft() domain.Item {
@@ -130,5 +145,37 @@ func TestRegisterRefusesUnknownAuthor(t *testing.T) {
 	}
 	if repository.calls != 0 {
 		t.Error("без автора запись не должна доходить до хранилища")
+	}
+}
+
+// Роль решает не только состав ответа, но и то, какой запрос уходит в базу.
+func TestCatalogAndCardChooseTheReadByRole(t *testing.T) {
+	cases := []struct {
+		role        string
+		wantCatalog string
+		wantCard    string
+	}{
+		{domain.RoleStaff, "List", "ByID"},
+		{domain.RoleUser, "ListAvailablePublic", "AvailablePublicByID"},
+		{"", "ListAvailablePublic", "AvailablePublicByID"},
+	}
+
+	for _, testCase := range cases {
+		repository := &itemRepositoryStub{}
+		items := service.NewItems(repository)
+
+		if _, err := items.Catalog(context.Background(), testCase.role); err != nil {
+			t.Fatalf("role %q: catalog: %v", testCase.role, err)
+		}
+		if repository.used != testCase.wantCatalog {
+			t.Errorf("role %q: каталог прочитан методом %s, want %s", testCase.role, repository.used, testCase.wantCatalog)
+		}
+
+		if _, err := items.Card(context.Background(), testCase.role, 5); err != nil {
+			t.Fatalf("role %q: card: %v", testCase.role, err)
+		}
+		if repository.used != testCase.wantCard {
+			t.Errorf("role %q: карточка прочитана методом %s, want %s", testCase.role, repository.used, testCase.wantCard)
+		}
 	}
 }

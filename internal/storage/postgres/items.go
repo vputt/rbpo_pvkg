@@ -81,3 +81,55 @@ func scanItem(row pgx.Row, item *domain.Item) error {
 		&item.FoundAt, &item.StorageLocation, &item.PrivateMarks, &item.Status,
 		&item.CreatedBy, &item.CreatedAt)
 }
+
+// itemPublicColumns - публичный состав находки. Закрытых колонок здесь нет: запрос их
+// не выбирает, поэтому в публичном ответе они не могут появиться даже при ошибке
+// в преобразовании (SR-05).
+const itemPublicColumns = `id, category, public_description, found_place, found_at, status`
+
+func (s *ItemStore) AvailablePublicByID(ctx context.Context, id int64) (domain.Item, error) {
+	var item domain.Item
+	err := scanPublicItem(s.db.QueryRow(ctx, `
+		SELECT `+itemPublicColumns+`
+		FROM items
+		WHERE id = $1 AND status = $2
+	`, id, domain.StatusAvailable), &item)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return domain.Item{}, domain.ErrItemNotFound
+	}
+	if err != nil {
+		return domain.Item{}, fmt.Errorf("чтение находки: %w", err)
+	}
+	return item, nil
+}
+
+func (s *ItemStore) ListAvailablePublic(ctx context.Context) ([]domain.Item, error) {
+	rows, err := s.db.Query(ctx, `
+		SELECT `+itemPublicColumns+`
+		FROM items
+		WHERE status = $1
+		ORDER BY id
+	`, domain.StatusAvailable)
+	if err != nil {
+		return nil, fmt.Errorf("чтение каталога: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]domain.Item, 0)
+	for rows.Next() {
+		var item domain.Item
+		if err := scanPublicItem(rows, &item); err != nil {
+			return nil, fmt.Errorf("чтение находки: %w", err)
+		}
+		items = append(items, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("чтение каталога: %w", err)
+	}
+	return items, nil
+}
+
+func scanPublicItem(row pgx.Row, item *domain.Item) error {
+	return row.Scan(&item.ID, &item.Category, &item.PublicDescription, &item.FoundPlace,
+		&item.FoundAt, &item.Status)
+}
