@@ -5,17 +5,14 @@ import (
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/vputt/rbpo_pvkg/internal/domain"
 )
 
 const readinessTimeout = 2 * time.Second
 
 type ReadinessChecker interface {
 	Ping(context.Context) error
-}
-
-type ItemHandlers struct {
-	Create http.HandlerFunc
-	List   http.HandlerFunc
 }
 
 // Dependencies - то, что роутер раздаёт по маршрутам. Защищённые маршруты оборачиваются
@@ -57,12 +54,8 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 	}
 	if deps.Items != nil && deps.Identify != nil {
 		authenticated := Authenticate(deps.Identify)
-		if deps.Items.Create != nil {
-			router.Handle("POST /api/items", authenticated(deps.Items.Create))
-		}
-		if deps.Items.List != nil {
-			router.Handle("GET /api/items", authenticated(deps.Items.List))
-		}
+		staffOnly := RequireRole(domain.RoleStaff)
+		router.Handle("POST /api/items", authenticated(staffOnly(http.HandlerFunc(deps.Items.Create))))
 	}
 	return router
 }

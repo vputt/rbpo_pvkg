@@ -51,3 +51,19 @@ func bearerToken(header string) (string, bool) {
 	}
 	return token, true
 }
+
+// RequireRole отказывает `403` до разбора тела запроса: порядок проверок в обработчике -
+// сессия, роль, декодирование, предметные условия (PROJECT.md §6). Личность берётся
+// только из контекста, поэтому middleware ставится после Authenticate.
+func RequireRole(role string) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			identity, ok := IdentityFrom(r.Context())
+			if !ok || identity.Role != role {
+				writeError(w, http.StatusForbidden, codeForbidden, messageForbidden)
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}
