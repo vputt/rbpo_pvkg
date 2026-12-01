@@ -18,6 +18,7 @@ import (
 // построить и на том, и на другом, когда нужна одна транзакция на несколько запросов.
 type DB interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 }
 
