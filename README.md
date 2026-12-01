@@ -29,13 +29,31 @@ HTTP API использует стандартный пакет net/http, под
 
 Основной способ локального запуска поднимает PostgreSQL, применяет миграции, создаёт учебные записи и запускает приложение одной командой. Нужны Docker Desktop и Docker Compose.
 
-Один раз создать локальный файл настроек и заполнить в нём `POSTGRES_PASSWORD`, `PVKG_SEED_USER_PASSWORD` и `PVKG_SEED_STAFF_PASSWORD`. Пароли учебных записей должны различаться и содержать не менее 12 байт:
+Один раз создать локальный файл настроек и заполнить в нём `POSTGRES_PASSWORD`, `PVKG_SEED_USER_PASSWORD` и `PVKG_SEED_STAFF_PASSWORD`. Пароли учебных записей должны различаться и содержать не менее 12 байт.
+
+macOS и Linux (zsh, bash):
+
+```sh
+cp .env.example .env
+```
+
+Windows (PowerShell):
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Перед запуском передать сборке текущий хеш и поднять стенд:
+Перед запуском передать сборке текущий хеш и поднять стенд.
+
+macOS и Linux (zsh, bash):
+
+```sh
+export PVKG_COMMIT=$(git rev-parse --short HEAD)
+export PVKG_VERSION=dev
+docker compose up --build
+```
+
+Windows (PowerShell):
 
 ```powershell
 $env:PVKG_COMMIT = git rev-parse --short HEAD
@@ -43,7 +61,21 @@ $env:PVKG_VERSION = "dev"
 docker compose up --build
 ```
 
+Хеш и версию сервер печатает при запуске, поэтому по журналу стенда видно, какая версия поднята.
+
 После готовности стенда:
+
+macOS и Linux (zsh, bash):
+
+```sh
+curl -i http://localhost:8080/health
+curl -i http://localhost:8080/ready
+curl -s -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"login":"demo-user","password":"пароль из .env"}'
+```
+
+Windows (PowerShell):
 
 ```powershell
 Invoke-RestMethod http://localhost:8080/health
@@ -112,6 +144,29 @@ go test -tags=integration ./...
 
 Интеграционный тест откатывает и повторно применяет миграции в `pvkg_test`, поэтому `PVKG_TEST_DSN` нельзя направлять на рабочую базу.
 
+#### Своя установка PostgreSQL, без Docker
+
+Если PostgreSQL установлена локально, Docker для запуска и тестов не нужен. Миграции применяет `golang-migrate`: он уже есть среди зависимостей проекта, поэтому отдельно устанавливать его не требуется. Утилиты `createdb` и `psql` должны быть в `PATH` - в Postgres.app они лежат в `/Applications/Postgres.app/Contents/Versions/latest/bin`:
+
+```sh
+createdb pvkg
+go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate \
+  -path=migrations \
+  -database "postgres://$USER@localhost:5432/pvkg?sslmode=disable" up
+```
+
+Ожидаемый вывод - одна строка вида `1/u initial_schema (11ms)`; в базе появляются таблицы `users`, `sessions`, `items`, `claims`, `issuances` и служебная `schema_migrations`.
+
+Отдельная база для интеграционных тестов и их запуск:
+
+```sh
+createdb pvkg_test
+export PVKG_TEST_DSN="postgres://$USER@localhost:5432/pvkg_test?sslmode=disable"
+go test -count=1 -tags=integration ./...
+```
+
+Тесты сами откатывают и применяют миграции в этой базе, поэтому отдельно готовить её схему не нужно.
+
 ### Учебные записи
 
 Пользователи не регистрируются через API: учебные записи создаёт команда `cmd/seed-users`. Пароль она хеширует `bcrypt` со стоимостью 12 (решение D-04), поэтому в таблицу `users` попадает только хеш.
@@ -165,6 +220,8 @@ cp .env.example .env        # один раз, затем подставить �
 set -a; source .env; set +a
 go run ./cmd/server
 ```
+
+`PVKG_DB_DSN` в `.env.example` указывает на базу стенда (`localhost:55432`, пользователь `pvkg`). При запуске вне стенда его нужно заменить на свою строку подключения, иначе процесс поднимется, но `/ready` ответит `503`, а вход - `500`.
 
 Windows (PowerShell):
 
