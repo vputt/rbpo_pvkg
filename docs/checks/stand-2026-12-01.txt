@@ -1,0 +1,13 @@
+Проверка локального стенда
+
+Коммит: d7cb880
+Запуск: docker compose -p pvkgcheck up --build -d
+
+Результат первого запуска:
+- миграция завершилась успешно;
+- GET /health -> 200;
+- GET /ready -> 200;
+- POST /api/auth/login учебной записью -> 200, токен возвращён.
+
+После docker compose down и повторного запуска вход остался доступен: данные сохранились в именованном томе.
+После docker compose down -v том pvkgcheck_postgres_data удалён.

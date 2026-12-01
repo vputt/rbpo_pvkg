@@ -1,0 +1,69 @@
+name: build-test
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pvkg
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: pvkg_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pvkg -d pvkg_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      PVKG_TEST_DSN: postgres://pvkg:ci_only_password@localhost:5432/pvkg_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.26.4
+          cache: true
+      - name: Record checked commit
+        shell: bash
+        run: |
+          mkdir -p ci-results
+          printf '%s\n' "$GITHUB_SHA" > ci-results/commit.txt
+      - name: Build
+        shell: bash
+        run: set -o pipefail; go build ./... 2>&1 | tee ci-results/build.txt
+      - name: Vet
+        shell: bash
+        run: set -o pipefail; go vet ./... 2>&1 | tee ci-results/vet.txt
+      - name: Unit tests
+        shell: bash
+        run: set -o pipefail; go test ./... 2>&1 | tee ci-results/unit-tests.txt
+      - name: Integration tests
+        shell: bash
+        run: set -o pipefail; go test -tags=integration ./... 2>&1 | tee ci-results/integration-tests.txt
+      - name: Upload verification output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-test-${{ github.sha }}
+          path: ci-results/
+          if-no-files-found: error
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build application image
+        run: >-
+          docker build
+          --build-arg VERSION=${GITHUB_REF_NAME}
+          --build-arg COMMIT=${GITHUB_SHA}
+          --tag pvkg:${GITHUB_SHA}
+          .

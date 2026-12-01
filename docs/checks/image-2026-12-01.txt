@@ -1,0 +1,10 @@
+Проверка образа приложения
+
+Коммит: 03af98e
+Сборка: docker build --build-arg VERSION=dev --build-arg COMMIT=03af98e -t pvkg:image-check .
+
+Результат:
+- образ собран без ошибок;
+- контейнер запущен от пользователя pvkg;
+- GET /health -> 200 {"status":"ok"};
+- в журнале запуска: версия dev, коммит 03af98e.
