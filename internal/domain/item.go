@@ -29,8 +29,13 @@ type Item struct {
 	CreatedAt         time.Time
 }
 
+// ItemRepository различает полное и публичное чтение: публичные методы не выбирают
+// закрытые колонки запросом, поэтому место хранения и закрытые признаки не попадают
+// в домен даже до преобразования в ответ (SR-05).
 type ItemRepository interface {
 	Create(ctx context.Context, item Item) (Item, error)
 	ByID(ctx context.Context, id int64) (Item, error)
 	List(ctx context.Context) ([]Item, error)
+	AvailablePublicByID(ctx context.Context, id int64) (Item, error)
+	ListAvailablePublic(ctx context.Context) ([]Item, error)
 }

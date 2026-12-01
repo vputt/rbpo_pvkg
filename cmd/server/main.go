@@ -58,6 +58,7 @@ func run() error {
 
 	router := httpapi.NewRouter(httpapi.Dependencies{
 		Auth:      httpapi.NewAuthHandlers(auth),
+		Items:     httpapi.NewItemHandlers(service.NewItems(postgres.NewItemStore(pool))),
 		Identify:  service.NewSessions(postgres.NewSessionStore(pool)),
 		Readiness: pool,
 	})

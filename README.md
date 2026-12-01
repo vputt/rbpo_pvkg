@@ -298,6 +298,83 @@ Invoke-RestMethod -Method Post http://localhost:8080/api/auth/login -ContentType
 UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE login = 'demo-user';
 ```
 
+### Регистрация находки
+
+Карточку находки создаёт только сотрудник. Запрос требует действующего токена сессии, роль берётся из базы при каждом запросе, а состояние и автора назначает сервер: в теле их передать нельзя.
+
+macOS и Linux:
+
+```sh
+curl -i -X POST http://localhost:8080/api/items \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T10:30:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114"}'
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-RestMethod -Method Post http://localhost:8080/api/items -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T10:30:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114"}'
+```
+
+Ответ - HTTP 201 и полная карточка: сотруднику возвращаются и `storage_location`, и `private_marks`.
+
+```json
+{"item_id":1,"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T10:30:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"available","created_by":2,"created_at":"2026-12-01T13:10:52.418Z"}
+```
+
+Отказы:
+
+| Случай | Код | Тело ответа |
+| --- | --- | --- |
+| нет действующего токена | `401` | `{"error":{"code":"unauthorized","message":"требуется действующий токен сессии"}}` |
+| роль не `staff` | `403` | `{"error":{"code":"forbidden","message":"операция доступна только сотруднику"}}` |
+| неизвестное поле в теле, в том числе `status`, `created_by` или `item_id` | `400` | `{"error":{"code":"invalid_request","message":"тело запроса не разобрано: ожидаются только поля category, public_description, found_place, found_at, storage_location, private_marks"}}` |
+| пустое обязательное поле или время обнаружения в будущем | `400` | `{"error":{"code":"invalid_request","message":"находка заполнена неверно: <причина>"}}` |
+
+Роль проверяется **до** разбора тела: обычный пользователь получает `403` и на корректном запросе, и на неразбираемом, то есть форму служебного запроса по ответам не восстановить.
+
+### Каталог и карточка находки
+
+Состав ответа зависит от роли, которую сервер берёт из сессии. Обычный пользователь видит только находки в состоянии `available` и только открытые поля. Сотрудник видит все находки целиком.
+
+macOS и Linux:
+
+```sh
+curl -s http://localhost:8080/api/items -H "Authorization: Bearer $TOKEN"
+curl -s http://localhost:8080/api/items/1 -H "Authorization: Bearer $TOKEN"
+```
+
+Windows (PowerShell):
+
+```powershell
+Invoke-RestMethod http://localhost:8080/api/items -Headers @{ Authorization = "Bearer $token" }
+Invoke-RestMethod http://localhost:8080/api/items/1 -Headers @{ Authorization = "Bearer $token" }
+```
+
+Ответ обычному пользователю - ни `storage_location`, ни `private_marks`, ни `created_by`:
+
+```json
+[{"item_id":1,"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","status":"available"}]
+```
+
+Ответ сотруднику на тот же запрос - полные карточки, включая зарезервированные:
+
+```json
+[{"item_id":1,"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"available","created_by":2,"created_at":"2026-12-01T22:57:15.943385+03:00"},{"item_id":2,"category":"зонт","public_description":"синий зонт-автомат","found_place":"гардероб","found_at":"2026-12-01T12:00:00+03:00","storage_location":"сейф 7, полка 4","private_marks":"трещина на ручке","status":"reserved","created_by":2,"created_at":"2026-12-01T22:57:15.961371+03:00"}]
+```
+
+Закрытые сведения ограничены на двух уровнях: публичный запрос не выбирает колонки `storage_location` и `private_marks` вовсе, и публичная структура ответа их не содержит. Снятие любого одного уровня видно в тестах.
+
+Отказы:
+
+| Случай | Код | Тело ответа |
+| --- | --- | --- |
+| нет действующего токена | `401` | `{"error":{"code":"unauthorized","message":"требуется действующий токен сессии"}}` |
+| находки нет, идентификатор не число или находка недоступна этой роли | `404` | `{"error":{"code":"not_found","message":"находка не найдена"}}` |
+
+Пустой каталог отдаётся как `[]`. Карточка находки, недоступной роли, и несуществующая находка отвечают одинаково, поэтому по ответу нельзя установить, существует ли запись: пользователь, запросивший зарезервированную находку, получает `404`.
+
 ## Текущий объём
 
 Это ранний минимальный прототип, подготовленный для первого запуска проекта. В дальнейшем он будет дополняться основными сценариями и защитными механизмами.
@@ -314,7 +391,7 @@ UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE login = 'demo
 
 Вход `POST /api/auth/login` выдаёт серверную сессию по решению D-01: [service.Auth](internal/service/auth.go) проверяет пароль и создаёт сессию, [обработчик](internal/httpapi/auth.go) разбирает тело запроса и формирует ответ, [хранилище сессий](internal/storage/postgres/sessions.go) сохраняет хеш токена и срок действия.
 
-Через HTTP доступны `GET /health`, `GET /ready` и `POST /api/auth/login`. Обработчики находок и обращений, проверка роли, решения сотрудника и выдача ещё не реализованы: репозитории обращений и выдач не созданы, а каталог и карточка находки пока доступны только через хранилище и тесты, не через API. Требования безопасности и проектные решения описывают целевое развитие продукта.
+Через HTTP доступны `GET /health`, `GET /ready`, `POST /api/auth/login`, `POST /api/items`, `GET /api/items` и `GET /api/items/{id}`. Обращения, решения сотрудника и выдача ещё не реализованы: репозитории обращений и выдач не созданы. Требования безопасности и проектные решения описывают целевое развитие продукта.
 
 ## Проверка
 
