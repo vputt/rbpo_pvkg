@@ -20,6 +20,11 @@ import (
 
 const shutdownTimeout = 5 * time.Second
 
+var (
+	buildVersion = "dev"
+	buildCommit  = "unknown"
+)
+
 func main() {
 	if err := run(); err != nil {
 		log.Fatal(err)
@@ -65,6 +70,7 @@ func run() error {
 	defer stop()
 
 	serverError := make(chan error, 1)
+	log.Printf("версия: %s, коммит: %s", buildVersion, buildCommit)
 	log.Printf("HTTP API: %s", cfg.Addr)
 	go func() {
 		serverError <- server.ListenAndServe()
