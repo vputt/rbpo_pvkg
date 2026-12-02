@@ -5,8 +5,6 @@ package dto
 
 import "time"
 
-// ItemCreateRequest - то, что сотрудник присылает при регистрации находки.
-// Состояние и автора назначает сервер, поэтому их здесь нет.
 type ItemCreateRequest struct {
 	Category          string    `json:"category"`
 	PublicDescription string    `json:"public_description"`
@@ -16,9 +14,6 @@ type ItemCreateRequest struct {
 	PrivateMarks      string    `json:"private_marks"`
 }
 
-// ItemPublicResponse - состав находки для обычного пользователя: без private_marks
-// и storage_location. Используется и во вложенных объектах, иначе закрытые признаки
-// уходят пользователю через собственное обращение (SR-05, пересмотр D-02).
 type ItemPublicResponse struct {
 	ItemID            int64     `json:"item_id"`
 	Category          string    `json:"category"`
@@ -28,7 +23,6 @@ type ItemPublicResponse struct {
 	Status            string    `json:"status"`
 }
 
-// ItemFullResponse возвращается только роли staff.
 type ItemFullResponse struct {
 	ItemID            int64     `json:"item_id"`
 	Category          string    `json:"category"`
@@ -42,13 +36,13 @@ type ItemFullResponse struct {
 	CreatedAt         time.Time `json:"created_at"`
 }
 
-// ClaimCreateRequest - состав обращения по D-02: только находка и доводы заявителя.
 type ClaimCreateRequest struct {
 	ItemID            int64  `json:"item_id"`
 	OwnershipMarks    string `json:"ownership_marks"`
 	LossCircumstances string `json:"loss_circumstances"`
 }
 
+// ClaimResponse - пользовательский ответ: без автора, решения и закрытых полей находки.
 type ClaimResponse struct {
 	ClaimID           int64              `json:"claim_id"`
 	Item              ItemPublicResponse `json:"item"`
@@ -56,6 +50,20 @@ type ClaimResponse struct {
 	LossCircumstances string             `json:"loss_circumstances"`
 	Status            string             `json:"status"`
 	CreatedAt         time.Time          `json:"created_at"`
+}
+
+// ClaimFullResponse нужен сотруднику для рассмотрения: содержит автора, решение и
+// полную карточку находки. Обычному пользователю эта структура не возвращается.
+type ClaimFullResponse struct {
+	ClaimID           int64            `json:"claim_id"`
+	UserID            int64            `json:"user_id"`
+	Item              ItemFullResponse `json:"item"`
+	OwnershipMarks    string           `json:"ownership_marks"`
+	LossCircumstances string           `json:"loss_circumstances"`
+	Status            string           `json:"status"`
+	DecidedBy         *int64           `json:"decided_by"`
+	DecidedAt         *time.Time       `json:"decided_at"`
+	CreatedAt         time.Time        `json:"created_at"`
 }
 
 type LoginRequest struct {

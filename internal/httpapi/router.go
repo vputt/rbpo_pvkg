@@ -21,6 +21,7 @@ type ReadinessChecker interface {
 type Dependencies struct {
 	Auth      *AuthHandlers
 	Items     *ItemHandlers
+	Claims    *ClaimHandlers
 	Identify  Identifier
 	Readiness ReadinessChecker
 }
@@ -58,6 +59,12 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 		router.Handle("POST /api/items", authenticated(staffOnly(http.HandlerFunc(deps.Items.Create))))
 		router.Handle("GET /api/items", authenticated(http.HandlerFunc(deps.Items.List)))
 		router.Handle("GET /api/items/{id}", authenticated(http.HandlerFunc(deps.Items.Card)))
+	}
+	if deps.Claims != nil && deps.Identify != nil {
+		authenticated := Authenticate(deps.Identify)
+		router.Handle("POST /api/claims", authenticated(http.HandlerFunc(deps.Claims.Create)))
+		router.Handle("GET /api/claims", authenticated(http.HandlerFunc(deps.Claims.List)))
+		router.Handle("GET /api/claims/{id}", authenticated(http.HandlerFunc(deps.Claims.Card)))
 	}
 	return router
 }
