@@ -16,6 +16,7 @@ const (
 	codeUnauthorized       = "unauthorized"
 	codeForbidden          = "forbidden"
 	codeNotFound           = "not_found"
+	codeConflict           = "conflict"
 	codeInternalError      = "internal_error"
 )
 
@@ -24,6 +25,8 @@ const (
 	messageUnauthorized  = "требуется действующий токен сессии"
 	messageForbidden     = "операция доступна только сотруднику"
 	messageItemNotFound  = "находка не найдена"
+	messageClaimNotFound = "обращение не найдено"
+	messageClaimConflict = "обращение нельзя создать для этой находки"
 )
 
 // writeError отдаёт тело ошибки в одном виде на весь API. Подробности сюда не попадают:

@@ -1,0 +1,1 @@
+DROP INDEX claims_one_per_user_item;
