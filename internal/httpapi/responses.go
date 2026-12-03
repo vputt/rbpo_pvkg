@@ -21,12 +21,13 @@ const (
 )
 
 const (
-	messageInternalError = "внутренняя ошибка"
-	messageUnauthorized  = "требуется действующий токен сессии"
-	messageForbidden     = "операция доступна только сотруднику"
-	messageItemNotFound  = "находка не найдена"
-	messageClaimNotFound = "обращение не найдено"
-	messageClaimConflict = "обращение нельзя создать для этой находки"
+	messageInternalError    = "внутренняя ошибка"
+	messageUnauthorized     = "требуется действующий токен сессии"
+	messageForbidden        = "операция доступна только сотруднику"
+	messageItemNotFound     = "находка не найдена"
+	messageClaimNotFound    = "обращение не найдено"
+	messageClaimConflict    = "обращение нельзя создать для этой находки"
+	messageDecisionConflict = "операция недопустима в текущем состоянии"
 )
 
 // writeError отдаёт тело ошибки в одном виде на весь API. Подробности сюда не попадают:

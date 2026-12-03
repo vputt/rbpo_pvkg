@@ -66,6 +66,14 @@ type ClaimFullResponse struct {
 	CreatedAt         time.Time        `json:"created_at"`
 }
 
+type IssuanceResponse struct {
+	IssuanceID int64     `json:"issuance_id"`
+	ItemID     int64     `json:"item_id"`
+	ClaimID    int64     `json:"claim_id"`
+	IssuedBy   int64     `json:"issued_by"`
+	IssuedAt   time.Time `json:"issued_at"`
+}
+
 type LoginRequest struct {
 	Login    string `json:"login"`
 	Password string `json:"password"`
