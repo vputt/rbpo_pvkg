@@ -20,12 +20,25 @@ type ClaimService interface {
 	List(ctx context.Context, identity domain.Identity, itemID *int64) ([]domain.ClaimWithItem, error)
 }
 
-type ClaimHandlers struct {
-	claims ClaimService
+type DecisionService interface {
+	Approve(ctx context.Context, claimID, staffID int64) (domain.ClaimWithItem, error)
+	Reject(ctx context.Context, claimID, staffID int64) (domain.ClaimWithItem, error)
+	Issue(ctx context.Context, claimID, staffID int64) (domain.Issuance, error)
 }
 
-func NewClaimHandlers(claims ClaimService) *ClaimHandlers {
-	return &ClaimHandlers{claims: claims}
+type ClaimHandlers struct {
+	claims    ClaimService
+	decisions DecisionService
+}
+
+func (h *ClaimHandlers) hasDecisions() bool { return h != nil && h.decisions != nil }
+
+func NewClaimHandlers(claims ClaimService, decisions ...DecisionService) *ClaimHandlers {
+	handlers := &ClaimHandlers{claims: claims}
+	if len(decisions) != 0 {
+		handlers.decisions = decisions[0]
+	}
+	return handlers
 }
 
 func (h *ClaimHandlers) Create(w http.ResponseWriter, r *http.Request) {
@@ -82,6 +95,71 @@ func (h *ClaimHandlers) Card(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeJSON(w, http.StatusOK, dto.ClaimPublic(claim))
 	}
+}
+
+func (h *ClaimHandlers) Approve(w http.ResponseWriter, r *http.Request) {
+	h.decide(w, r, h.decisions.Approve)
+}
+
+func (h *ClaimHandlers) Reject(w http.ResponseWriter, r *http.Request) {
+	h.decide(w, r, h.decisions.Reject)
+}
+
+func (h *ClaimHandlers) decide(w http.ResponseWriter, r *http.Request, action func(context.Context, int64, int64) (domain.ClaimWithItem, error)) {
+	identity, ok := IdentityFrom(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, codeUnauthorized, messageUnauthorized)
+		return
+	}
+	id, ok := positivePathID(w, r, messageClaimNotFound)
+	if !ok {
+		return
+	}
+	result, err := action(r.Context(), id, identity.UserID)
+	switch {
+	case errors.Is(err, domain.ErrClaimNotFound):
+		writeError(w, http.StatusNotFound, codeNotFound, messageClaimNotFound)
+	case service.IsDecisionConflict(err):
+		writeError(w, http.StatusConflict, codeConflict, messageDecisionConflict)
+	case err != nil:
+		log.Printf("решение по обращению: %v", err)
+		writeError(w, http.StatusInternalServerError, codeInternalError, messageInternalError)
+	default:
+		writeJSON(w, http.StatusOK, dto.ClaimFull(result))
+	}
+}
+
+func (h *ClaimHandlers) Issue(w http.ResponseWriter, r *http.Request) {
+	identity, ok := IdentityFrom(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, codeUnauthorized, messageUnauthorized)
+		return
+	}
+	id, ok := positivePathID(w, r, messageClaimNotFound)
+	if !ok {
+		return
+	}
+	issuance, err := h.decisions.Issue(r.Context(), id, identity.UserID)
+	switch {
+	case errors.Is(err, domain.ErrClaimNotFound):
+		writeError(w, http.StatusNotFound, codeNotFound, messageClaimNotFound)
+	case service.IsDecisionConflict(err):
+		writeError(w, http.StatusConflict, codeConflict, messageDecisionConflict)
+	case err != nil:
+		log.Printf("выдача находки: %v", err)
+		writeError(w, http.StatusInternalServerError, codeInternalError, messageInternalError)
+	default:
+		writeJSON(w, http.StatusOK, dto.Issuance(issuance))
+	}
+}
+
+func positivePathID(w http.ResponseWriter, r *http.Request, notFoundMessage string) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil || id <= 0 {
+		writeError(w, http.StatusNotFound, codeNotFound, notFoundMessage)
+		return 0, false
+	}
+	return id, true
 }
 
 func (h *ClaimHandlers) List(w http.ResponseWriter, r *http.Request) {

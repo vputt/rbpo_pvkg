@@ -65,6 +65,12 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 		router.Handle("POST /api/claims", authenticated(http.HandlerFunc(deps.Claims.Create)))
 		router.Handle("GET /api/claims", authenticated(http.HandlerFunc(deps.Claims.List)))
 		router.Handle("GET /api/claims/{id}", authenticated(http.HandlerFunc(deps.Claims.Card)))
+		if deps.Claims.hasDecisions() {
+			staffOnly := RequireRole(domain.RoleStaff)
+			router.Handle("POST /api/claims/{id}/approve", authenticated(staffOnly(http.HandlerFunc(deps.Claims.Approve))))
+			router.Handle("POST /api/claims/{id}/reject", authenticated(staffOnly(http.HandlerFunc(deps.Claims.Reject))))
+			router.Handle("POST /api/claims/{id}/issue", authenticated(staffOnly(http.HandlerFunc(deps.Claims.Issue))))
+		}
 	}
 	return router
 }

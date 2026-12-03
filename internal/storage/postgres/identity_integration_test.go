@@ -106,8 +106,11 @@ func TestRequestIdentityComesFromTheServer(t *testing.T) {
 
 func productRouter(pool *pgxpool.Pool) http.Handler {
 	return httpapi.NewRouter(httpapi.Dependencies{
-		Items:    httpapi.NewItemHandlers(service.NewItems(postgres.NewItemStore(pool))),
-		Claims:   httpapi.NewClaimHandlers(service.NewClaims(postgres.NewClaimStore(pool))),
+		Items: httpapi.NewItemHandlers(service.NewItems(postgres.NewItemStore(pool))),
+		Claims: httpapi.NewClaimHandlers(
+			service.NewClaims(postgres.NewClaimStore(pool)),
+			service.NewDecisions(postgres.NewTransactionRunner(pool)),
+		),
 		Identify: service.NewSessions(postgres.NewSessionStore(pool)),
 	})
 }

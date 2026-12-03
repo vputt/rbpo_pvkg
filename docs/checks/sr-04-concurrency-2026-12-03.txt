@@ -1,0 +1,10 @@
+Проверка SR-04: конкурентное одобрение
+
+Тест: TestConcurrentApprovalOnlyOneSucceeds
+Условия: два независимых пула PostgreSQL, два одновременных запроса, 20 повторений.
+Результат: в каждой итерации один запрос завершился с 200, второй с 409. В базе осталось одно обращение approved, второе pending, находка reserved.
+
+Команда:
+go test -count=1 -tags=integration ./internal/storage/postgres
+
+Результат прогона: PASS.

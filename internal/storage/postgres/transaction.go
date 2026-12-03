@@ -21,6 +21,21 @@ func NewTransactionRunner(pool *pgxpool.Pool) *TransactionRunner {
 // к этой же транзакции. Ошибка от fn означает откат, поэтому прикладной отказ - например,
 // неверный пароль - возвращается наружу не ошибкой fn: иначе откат отменил бы и запись,
 // которую отказ должен оставить, вроде увеличенного счётчика попыток.
+func (r *TransactionRunner) InDecision(ctx context.Context, fn func(domain.DecisionRepository) error) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("начало транзакции решения: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	if err := fn(NewDecisionStore(tx)); err != nil {
+		return err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("фиксация транзакции решения: %w", err)
+	}
+	return nil
+}
+
 func (r *TransactionRunner) InTransaction(ctx context.Context, fn func(users domain.UserRepository, sessions domain.SessionRepository) error) error {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {

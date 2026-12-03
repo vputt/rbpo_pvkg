@@ -60,6 +60,11 @@ func ClaimsPublic(claims []domain.ClaimWithItem) []ClaimResponse {
 	return responses
 }
 
+func Issuance(issuance domain.Issuance) IssuanceResponse {
+	return IssuanceResponse{IssuanceID: issuance.ID, ItemID: issuance.ItemID,
+		ClaimID: issuance.ClaimID, IssuedBy: issuance.IssuedBy, IssuedAt: issuance.IssuedAt}
+}
+
 func ClaimsFull(claims []domain.ClaimWithItem) []ClaimFullResponse {
 	responses := make([]ClaimFullResponse, 0, len(claims))
 	for _, claim := range claims {

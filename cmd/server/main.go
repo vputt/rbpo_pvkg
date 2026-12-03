@@ -47,7 +47,8 @@ func run() error {
 	}
 	defer pool.Close()
 
-	auth, err := service.NewAuth(postgres.NewTransactionRunner(pool), service.AuthSettings{
+	transactions := postgres.NewTransactionRunner(pool)
+	auth, err := service.NewAuth(transactions, service.AuthSettings{
 		SessionTTL:    cfg.SessionTTL,
 		LoginMaxFails: cfg.LoginMaxFails,
 		LoginLockFor:  cfg.LoginLockFor,
@@ -59,7 +60,7 @@ func run() error {
 	router := httpapi.NewRouter(httpapi.Dependencies{
 		Auth:      httpapi.NewAuthHandlers(auth),
 		Items:     httpapi.NewItemHandlers(service.NewItems(postgres.NewItemStore(pool))),
-		Claims:    httpapi.NewClaimHandlers(service.NewClaims(postgres.NewClaimStore(pool))),
+		Claims:    httpapi.NewClaimHandlers(service.NewClaims(postgres.NewClaimStore(pool)), service.NewDecisions(transactions)),
 		Identify:  service.NewSessions(postgres.NewSessionStore(pool)),
 		Readiness: pool,
 	})
