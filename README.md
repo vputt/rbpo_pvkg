@@ -461,3 +461,14 @@ go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags=integration ./...
 ```
 
 Оба инструмента завершаются с ненулевым кодом, если нашли сигналы. Область, конфигурация, ограничения охвата и сохранённые отчёты на конкретной версии - в [docs/checks/sast](docs/checks/sast/README.md).
+
+### Поиск секретов
+
+`gitleaks` проверяет и текущие файлы, и всю историю репозитория по всем ссылкам. Значения найденного маскируются, в отчёт они не попадают:
+
+```powershell
+go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir . --redact
+go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . --log-opts="--all" --redact
+```
+
+Код возврата 1 означает, что найдено возможное значение секрета. Охват, ограничения вывода и сохранённые отчёты - в [docs/checks/secrets](docs/checks/secrets/README.md).
