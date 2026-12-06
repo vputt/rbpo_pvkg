@@ -64,10 +64,7 @@ func run() error {
 		Identify:  service.NewSessions(postgres.NewSessionStore(pool)),
 		Readiness: pool,
 	})
-	server := &http.Server{
-		Addr:    cfg.Addr,
-		Handler: router,
-	}
+	server := newServer(cfg.Addr, router)
 
 	signalContext, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -98,4 +95,11 @@ func run() error {
 		return fmt.Errorf("HTTP API: %w", err)
 	}
 	return nil
+}
+
+func newServer(addr string, handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr:    addr,
+		Handler: handler,
+	}
 }
