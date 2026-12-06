@@ -19,7 +19,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
     -ldflags="-s -w" \
     -o /out/seed-users ./cmd/seed-users
 
-FROM alpine:3.25.0
+FROM alpine:3.24.4
 
 RUN addgroup -S pvkg && adduser -S -G pvkg pvkg
 
