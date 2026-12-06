@@ -1,0 +1,617 @@
+# $ GOTOOLCHAIN=go1.26.4 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose,version ./...
+# исходники: d52b534, рабочее дерево чистое; запуск из корня репозитория
+Go: go1.26.4
+Scanner: govulncheck@v1.10.0
+DB: https://vuln.go.dev
+DB updated: 2026-12-04 21:12:45 +0000 UTC
+
+Fetching vulnerabilities from the database...
+
+Checking the code against the vulnerabilities...
+
+The package pattern matched the following 8 root packages:
+  github.com/vputt/rbpo_pvkg/internal/config
+  github.com/vputt/rbpo_pvkg/internal/domain
+  github.com/vputt/rbpo_pvkg/internal/service
+  github.com/vputt/rbpo_pvkg/internal/storage/postgres
+  github.com/vputt/rbpo_pvkg/cmd/seed-users
+  github.com/vputt/rbpo_pvkg/internal/httpapi/dto
+  github.com/vputt/rbpo_pvkg/internal/httpapi
+  github.com/vputt/rbpo_pvkg/cmd/server
+Govulncheck scanned the following 9 modules and the go1.26.4 standard library:
+  github.com/vputt/rbpo_pvkg
+  github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa
+  github.com/jackc/pgpassfile@v1.0.0
+  github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761
+  github.com/jackc/pgx/v5@v5.13.0
+  github.com/jackc/puddle/v2@v2.2.3
+  golang.org/x/crypto@v0.59.0
+  golang.org/x/sync@v0.25.0
+  golang.org/x/text@v0.44.0
+
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.11
+    Example traces found:
+      #1: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.CanonicalHeaderKey
+      #2: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader, which eventually calls http.Header.Del
+      #3: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.Header.Get
+      #4: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #5: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #6: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #7: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #8: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #9: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #10: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #11: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #12: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.checkConnErrorWriter.Write
+      #13: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.chunkWriter.Write
+      #14: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #15: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #16: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #17: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #18: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #19: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #20: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #21: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #22: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+
+Vulnerability #2: GO-2026-6809
+    Distrust compromised intermediate certificates in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-6809
+  Standard library
+    Found in: crypto/x509@go1.26.4
+    Fixed in: crypto/x509@go1.26.10
+    Example traces found:
+      #1: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls x509.Certificate.Verify
+
+Vulnerability #3: GO-2026-6617
+    HTTP/2 server crash due to HPACK encoder race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6617
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #4: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #5: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #6: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #7: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #8: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #9: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #10: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #11: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #12: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #13: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #14: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #15: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #16: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #17: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #18: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #19: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #20: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #21: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #22: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #23: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #24: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #25: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #26: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #27: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #28: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #29: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #42: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #43: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #46: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #47: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #48: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #49: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #52: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #53: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #54: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #55: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #56: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #57: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #58: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #59: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #60: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #61: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #62: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #63: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #64: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #65: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #68: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #69: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #72: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #73: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #76: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #77: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #78: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #79: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+      #80: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+
+Vulnerability #4: GO-2026-6613
+    HTTP/1 server connection desynchronization after 2xx CONNECT response in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6613
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.CanonicalHeaderKey
+      #2: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader, which eventually calls http.Header.Del
+      #3: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.Header.Get
+      #4: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #5: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #6: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #7: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #8: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #9: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #10: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #11: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #12: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.checkConnErrorWriter.Write
+      #13: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write, which eventually calls http.chunkWriter.Write
+      #14: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #15: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #16: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #17: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #18: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #19: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #20: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #21: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #22: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+
+Vulnerability #5: GO-2026-6612
+    Double flow control refund on HTTP/2 server streams in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6612
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #4: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #5: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #6: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #7: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #8: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #9: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #10: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #11: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #12: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #13: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #14: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #15: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #16: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #17: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #18: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #19: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #20: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #21: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #22: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #23: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #24: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #25: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #26: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #27: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #28: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #29: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #42: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #43: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #46: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #47: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #48: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #49: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #52: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #53: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #54: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #55: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #56: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #57: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #58: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #59: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #60: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #61: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #62: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #63: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #64: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #65: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #68: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #69: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #72: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #73: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #76: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #77: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #78: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #79: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+      #80: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+
+Vulnerability #6: GO-2026-6611
+    Excessive CPU consumption from repeated initial window changes in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6611
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #4: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #5: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #6: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #7: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #8: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #9: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #10: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #11: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #12: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #13: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #14: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #15: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #16: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #17: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #18: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #19: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #20: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #21: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #22: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #23: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #24: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #25: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #26: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #27: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #28: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #29: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #42: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #43: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #46: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #47: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #48: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #49: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #52: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #53: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #54: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #55: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #56: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #57: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #58: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #59: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #60: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #61: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #62: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #63: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #64: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #65: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #68: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #69: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #72: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #73: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #76: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #77: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #78: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #79: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+      #80: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+
+Vulnerability #7: GO-2026-6608
+    Memory limit bypass when parsing MIME headers in net/textproto,
+    mime/multipart
+  More info: https://pkg.go.dev/vuln/GO-2026-6608
+  Standard library
+    Found in: net/textproto@go1.26.4
+    Fixed in: net/textproto@go1.26.9
+    Example traces found:
+      #1: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe, which eventually calls textproto.Reader.ReadMIMEHeader
+
+Vulnerability #8: GO-2026-6607
+    Reject malformed ECH outer extension references in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6607
+  Standard library
+    Found in: crypto/tls@go1.26.4
+    Fixed in: crypto/tls@go1.26.9
+    Example traces found:
+      #1: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe, which eventually calls tls.Conn.HandshakeContext
+      #2: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls tls.Conn.Read
+      #3: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls tls.Conn.Write
+
+Vulnerability #9: GO-2026-6603
+    HTTP/2 server memory exhaustion due to Trailer headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6603
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: cmd/server/main.go:40:40: server.run calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #4: internal/httpapi/responses.go:43:17: httpapi.writeJSON calls http.Header.Set
+      #5: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #6: internal/httpapi/router.go:59:16: httpapi.NewRouter calls http.ServeMux.Handle
+      #7: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #8: internal/httpapi/router.go:31:19: httpapi.NewRouter calls http.ServeMux.HandleFunc
+      #9: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #10: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+      #11: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #12: cmd/server/main.go:93:27: server.run calls http.Server.Shutdown
+      #13: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #14: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.body.Read
+      #15: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #16: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.bodyEOFSignal.Read
+      #17: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #18: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.bodyLocked.Read
+      #19: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #20: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.checkConnErrorWriter.Write
+      #21: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #22: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.chunkWriter.Write
+      #23: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #24: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.connReader.Read
+      #25: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #26: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.expectContinueReader.Read
+      #27: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #28: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2ConnectionError.Error
+      #29: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #42: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which calls http.http2StreamError.Error
+      #43: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #46: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2chunkWriter.Write
+      #47: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #48: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2connError.Error
+      #49: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #52: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldNameError.Error
+      #53: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #54: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2headerFieldValueError.Error
+      #55: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #56: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.http2pseudoHeaderError.Error
+      #57: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #58: internal/storage/postgres/decisions.go:70:15: postgres.DecisionStore.LockClaimsByItem calls pgx.baseRows.Next, which eventually calls http.http2requestBody.Read
+      #59: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #60: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.http2responseWriter.Write
+      #61: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #62: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.http2responseWriter.WriteHeader
+      #63: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #64: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.http2responseWriter.WriteString
+      #65: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #68: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls http.loggingConn.Read
+      #69: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: internal/storage/postgres/decisions.go:127:20: postgres.DecisionStore.RejectOtherUnfinishedClaims calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #72: internal/httpapi/decode.go:19:26: httpapi.decodeRequest calls json.Decoder.Decode, which eventually calls http.maxBytesReader.Read
+      #73: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #76: internal/httpapi/responses.go:50:9: httpapi.writeJSON calls http.response.Write
+      #77: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #78: internal/httpapi/responses.go:44:16: httpapi.writeJSON calls http.response.WriteHeader
+      #79: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+      #80: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls http.response.WriteString
+
+Vulnerability #10: GO-2026-6090
+    Limit handshake messages we are willing to accept post-handshake in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6090
+  Standard library
+    Found in: crypto/tls@go1.26.4
+    Fixed in: crypto/tls@go1.26.6
+    Example traces found:
+      #1: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe, which eventually calls tls.Conn.HandshakeContext
+      #2: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls tls.Conn.Read
+      #3: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls tls.Conn.Write
+
+Vulnerability #11: GO-2026-6089
+    Apply ReadHeaderTimeout when doing unencrypted HTTP/2 check in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6089
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.6
+    Example traces found:
+      #1: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe
+
+Vulnerability #12: GO-2026-6088
+    Add recursion depth guard during decode in encoding/xml
+  More info: https://pkg.go.dev/vuln/GO-2026-6088
+  Standard library
+    Found in: encoding/xml@go1.26.4
+    Fixed in: encoding/xml@go1.26.6
+    Example traces found:
+      #1: internal/storage/postgres/decisions.go:137:17: postgres.scanClaimOnly calls pgx.baseRows.Scan, which eventually calls xml.Unmarshal
+
+Vulnerability #13: GO-2026-5972
+    Enforce maximum recursion depth in encoding/asn1
+  More info: https://pkg.go.dev/vuln/GO-2026-5972
+  Standard library
+    Found in: encoding/asn1@go1.26.4
+    Fixed in: encoding/asn1@go1.26.6
+    Example traces found:
+      #1: cmd/seed-users/main.go:65:2: seed.run calls pgxpool.Pool.Close, which eventually calls asn1.Unmarshal
+
+Vulnerability #14: GO-2026-5856
+    Invoking Encrypted Client Hello privacy leak in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-5856
+  Standard library
+    Found in: crypto/tls@go1.26.4
+    Fixed in: crypto/tls@go1.26.5
+    Example traces found:
+      #1: cmd/server/main.go:79:39: server.run calls http.Server.ListenAndServe, which eventually calls tls.Conn.HandshakeContext
+      #2: internal/service/auth.go:57:24: service.NewAuth calls rand.Read, which eventually calls tls.Conn.Read
+      #3: internal/httpapi/responses.go:45:17: httpapi.writeJSON calls io.WriteString, which calls tls.Conn.Write
+
+=== Package Results ===
+
+Vulnerability #1: GO-2026-6610
+    HTTP/2 transport accepts malformed framing-related headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6610
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+
+Vulnerability #2: GO-2026-6609
+    Lack of limit on size of parsed Range headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6609
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+
+Vulnerability #3: GO-2026-6605
+    HTTP/1 client connection desynchronization after CONNECT rejection in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6605
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+
+Vulnerability #4: GO-2026-6604
+    Root.Mkdir(All) can follow junctions out of the root on Windows in os
+  More info: https://pkg.go.dev/vuln/GO-2026-6604
+  Standard library
+    Found in: os@go1.26.4
+    Fixed in: os@go1.26.9
+    Platforms: windows
+
+Vulnerability #5: GO-2026-6218
+    Avoid quadratic complexity in resolvePath in net/url
+  More info: https://pkg.go.dev/vuln/GO-2026-6218
+  Standard library
+    Found in: net/url@go1.26.4
+    Fixed in: net/url@go1.26.6
+
+Vulnerability #6: GO-2026-5942
+    Parsing an invalid SVCB or HTTPS RR can panic in
+    golang.org/x/net/dns/dnsmessage
+  More info: https://pkg.go.dev/vuln/GO-2026-5942
+  Standard library
+    Found in: net@go1.26.4
+    Fixed in: net@go1.26.6
+
+Vulnerability #7: GO-2026-5026
+    Invoking failure to reject ASCII-only Punycode-encoded labels in
+    golang.org/x/net/idna
+  More info: https://pkg.go.dev/vuln/GO-2026-5026
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.6
+
+Vulnerability #8: GO-2026-4970
+    Root escape via symlink plus trailing slash in os
+  More info: https://pkg.go.dev/vuln/GO-2026-4970
+  Standard library
+    Found in: os@go1.26.4
+    Fixed in: os@go1.26.5
+
+=== Module Results ===
+
+Vulnerability #1: GO-2026-6600
+    Recognize yield as regexp preceder keyword in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-6600
+  Standard library
+    Found in: stdlib@go1.26.4
+    Fixed in: stdlib@go1.26.9
+
+Vulnerability #2: GO-2026-6599
+    Reset context tracking on consecutive template expressions in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-6599
+  Standard library
+    Found in: stdlib@go1.26.4
+    Fixed in: stdlib@go1.26.9
+
+Vulnerability #3: GO-2026-6091
+    Fix Javascript regexp context tracking in html/template
+  More info: https://pkg.go.dev/vuln/GO-2026-6091
+  Standard library
+    Found in: stdlib@go1.26.4
+    Fixed in: stdlib@go1.26.6
+
+Your code is affected by 14 vulnerabilities from the Go standard library.
+This scan also found 8 vulnerabilities in packages you import and 3
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+exit status 3
+# код возврата go run: 1 (собственный код govulncheck — в строке exit status выше)
