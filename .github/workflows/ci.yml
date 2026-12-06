@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
         with:
-          go-version: 1.26.4
+          go-version: 1.26.11
           cache: true
       - name: Record checked commit
         shell: bash
@@ -48,6 +48,12 @@ jobs:
       - name: Integration tests
         shell: bash
         run: set -o pipefail; go test -tags=integration ./... 2>&1 | tee ci-results/integration-tests.txt
+      - name: SBOM
+        shell: bash
+        run: go run github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0 mod -std -json -output ci-results/bom.json .
+      - name: Dependency vulnerabilities
+        shell: bash
+        run: set -o pipefail; go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose,version ./... 2>&1 | tee ci-results/govulncheck.txt
       - name: Upload verification output
         if: always()
         uses: actions/upload-artifact@v4

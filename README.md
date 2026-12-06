@@ -474,3 +474,14 @@ go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . --log-opts="--all" --red
 ```
 
 Код возврата 1 означает, что найдено возможное значение секрета. Охват, ограничения вывода и сохранённые отчёты - в [docs/checks/secrets](docs/checks/secrets/README.md).
+
+### Зависимости и состав продукта
+
+`govulncheck` ищет известные уязвимости в используемых модулях и в стандартной библиотеке Go, которой выполняется проверка. Поэтому версию Go задают такой же, как в `Dockerfile`. `cyclonedx-gomod` формирует SBOM в формате CycloneDX:
+
+```sh
+GOTOOLCHAIN=go1.26.11 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose,version ./...
+GOTOOLCHAIN=go1.26.11 go run github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0 mod -std -json -output bom.json .
+```
+
+В PowerShell вместо префикса перед командами выполняется `$env:GOTOOLCHAIN = "go1.26.11"`. Код возврата 3 у `govulncheck` (у `go run` — 1) означает, что найдена уязвимость, до которой доходит код продукта. Обе команды выполняются и в CI, результаты попадают в артефакт прогона. Разбор находок, привязка SBOM к коммиту и образу и расхождения с составом образа — в [docs/checks/deps](docs/checks/deps/README.md).
