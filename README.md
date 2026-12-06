@@ -13,6 +13,7 @@
 - [Обзор концепции безопасности (SECURITY-OVERVIEW.md)](SECURITY-OVERVIEW.md) - сценарии, граница доверия и связи угроз, требований и решений на одной странице.
 - [Вклад участников (CONTRIBUTIONS.md)](https://github.com/vputt/rbpo_pvkg/blob/main/CONTRIBUTIONS.md) - конкретные результаты M1 и M2.
 - [Декларация использования ИИ (AI_USAGE.md)](https://github.com/vputt/rbpo_pvkg/blob/main/AI_USAGE.md)
+- [Реестр находок и решений (FINDINGS.md)](FINDINGS.md) - разбор сигналов анализаторов, принятые решения и состояние исправлений.
 
 ## Запуск
 
