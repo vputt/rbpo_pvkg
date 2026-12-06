@@ -73,3 +73,27 @@ jobs:
           --build-arg COMMIT=${GITHUB_SHA}
           --tag pvkg:${GITHUB_SHA}
           .
+      - name: Record image digest and Trivy version
+        shell: bash
+        run: |
+          mkdir -p ci-results
+          docker image inspect "pvkg:${GITHUB_SHA}" --format '{{.Id}}' > ci-results/image-digest.txt
+          docker run --rm aquasec/trivy:0.77.0 --version > ci-results/trivy-version.txt
+      - name: Scan runtime image
+        shell: bash
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/work" \
+            aquasec/trivy:0.77.0 image \
+            --scanners vuln,misconfig,secret \
+            --format json \
+            --output /work/ci-results/trivy-image.json \
+            "pvkg:${GITHUB_SHA}"
+      - name: Upload image scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-scan-${{ github.sha }}
+          path: ci-results/
+          if-no-files-found: warn
