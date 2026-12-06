@@ -1,0 +1,131 @@
+# Цепочка SR-05: вывод проверок
+# Исходный коммит: e192bbf. В рабочей копии изменён только файл теста:
+#    .../storage/postgres/decisions_route_integration_test.go  | 15 +++++++++++++++
+#    1 file changed, 15 insertions(+)
+# Код продукта совпадает с e192bbf. Дата: 2026-12-06 18:02 +0300.
+# Среда: go1.27.0 darwin/arm64, PostgreSQL 18.3 (Postgres.app), отдельная база pvkg_test.
+# PVKG_TEST_DSN указывает на эту базу; абсолютные пути в выводе заменены на относительные.
+
+## 1. Юнит-тесты: структуры ответа и обработчики находок
+$ go test -count=1 -v -run '^(TestPublicItemHidesStorageAndPrivateMarks|TestClaimResponseNestsOnlyPublicItem|TestCatalogForUserHidesPrivateDataOfEveryItem|TestFullItemKeepsPrivateDataForStaff|TestCatalogAndCardHidePrivateDataFromUser|TestCatalogAndCardGivePrivateDataToStaff)$' ./internal/httpapi/ ./internal/httpapi/dto/
+=== RUN   TestCatalogAndCardHidePrivateDataFromUser
+--- PASS: TestCatalogAndCardHidePrivateDataFromUser (0.00s)
+=== RUN   TestCatalogAndCardGivePrivateDataToStaff
+--- PASS: TestCatalogAndCardGivePrivateDataToStaff (0.00s)
+PASS
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	0.216s
+=== RUN   TestPublicItemHidesStorageAndPrivateMarks
+--- PASS: TestPublicItemHidesStorageAndPrivateMarks (0.00s)
+=== RUN   TestClaimResponseNestsOnlyPublicItem
+--- PASS: TestClaimResponseNestsOnlyPublicItem (0.00s)
+=== RUN   TestCatalogForUserHidesPrivateDataOfEveryItem
+--- PASS: TestCatalogForUserHidesPrivateDataOfEveryItem (0.00s)
+=== RUN   TestFullItemKeepsPrivateDataForStaff
+--- PASS: TestFullItemKeepsPrivateDataForStaff (0.00s)
+PASS
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	0.412s
+# код возврата: 0
+
+## 2. Интеграционные тесты маршрутов на PostgreSQL
+$ PVKG_TEST_DSN=… go test -count=1 -tags=integration -v -run '^(TestCatalogHidesPrivateDataFromUser|TestClaimSubmissionAndAccess|TestDecisionsAndIssuance)$' ./internal/storage/postgres/
+=== RUN   TestClaimSubmissionAndAccess
+=== RUN   TestClaimSubmissionAndAccess/служебное_поле_user_id
+=== RUN   TestClaimSubmissionAndAccess/служебное_поле_decision
+=== RUN   TestClaimSubmissionAndAccess/служебное_поле_unknown
+=== RUN   TestClaimSubmissionAndAccess/служебное_поле_status
+=== RUN   TestClaimSubmissionAndAccess/повторное_обращение_того_же_пользователя
+=== RUN   TestClaimSubmissionAndAccess/обращение_на_зарезервированную_находку
+=== RUN   TestClaimSubmissionAndAccess/пользователь_читает_своё_обращение_без_закрытых_полей
+=== RUN   TestClaimSubmissionAndAccess/чужое_обращение_скрыто_тем_же_404
+=== RUN   TestClaimSubmissionAndAccess/список_пользователя_содержит_только_свои_обращения
+=== RUN   TestClaimSubmissionAndAccess/сотрудник_видит_все_обращения_и_полную_находку
+=== RUN   TestClaimSubmissionAndAccess/без_токена
+--- PASS: TestClaimSubmissionAndAccess (1.79s)
+    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_user_id (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_decision (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_unknown (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_status (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/повторное_обращение_того_же_пользователя (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/обращение_на_зарезервированную_находку (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/пользователь_читает_своё_обращение_без_закрытых_полей (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/чужое_обращение_скрыто_тем_же_404 (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/список_пользователя_содержит_только_свои_обращения (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/сотрудник_видит_все_обращения_и_полную_находку (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/без_токена (0.00s)
+=== RUN   TestDecisionsAndIssuance
+=== RUN   TestDecisionsAndIssuance/user_cannot_approve
+=== RUN   TestDecisionsAndIssuance/pending_cannot_be_issued
+=== RUN   TestDecisionsAndIssuance/owner_reads_approved_claim_without_private_fields
+    decisions_route_integration_test.go:80: owner: {"claim_id":1,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","status":"reserved"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","created_at":"2026-12-06T18:02:45.008892+03:00"}
+    decisions_route_integration_test.go:81: staff: {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"reserved","created_by":1,"created_at":"2026-12-06T18:02:45.006818+03:00"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-06T18:02:45.739488+03:00","created_at":"2026-12-06T18:02:45.008892+03:00"}
+=== RUN   TestDecisionsAndIssuance/second_approval
+=== RUN   TestDecisionsAndIssuance/reject_approved
+=== RUN   TestDecisionsAndIssuance/repeat_approval
+=== RUN   TestDecisionsAndIssuance/rejected_cannot_be_issued
+=== RUN   TestDecisionsAndIssuance/repeat_issuance
+--- PASS: TestDecisionsAndIssuance (2.28s)
+    --- PASS: TestDecisionsAndIssuance/user_cannot_approve (0.00s)
+    --- PASS: TestDecisionsAndIssuance/pending_cannot_be_issued (0.00s)
+    --- PASS: TestDecisionsAndIssuance/owner_reads_approved_claim_without_private_fields (0.00s)
+    --- PASS: TestDecisionsAndIssuance/second_approval (0.00s)
+    --- PASS: TestDecisionsAndIssuance/reject_approved (0.00s)
+    --- PASS: TestDecisionsAndIssuance/repeat_approval (0.00s)
+    --- PASS: TestDecisionsAndIssuance/rejected_cannot_be_issued (0.00s)
+    --- PASS: TestDecisionsAndIssuance/repeat_issuance (0.00s)
+=== RUN   TestCatalogHidesPrivateDataFromUser
+=== RUN   TestCatalogHidesPrivateDataFromUser/каталог_пользователя_без_закрытых_сведений
+=== RUN   TestCatalogHidesPrivateDataFromUser/зарезервированная_находка_в_каталог_пользователя_не_попадает
+=== RUN   TestCatalogHidesPrivateDataFromUser/карточка_пользователю_без_закрытых_сведений
+=== RUN   TestCatalogHidesPrivateDataFromUser/карточка_недоступной_находки_пользователю_-_404
+=== RUN   TestCatalogHidesPrivateDataFromUser/сотрудник_видит_все_находки_целиком
+=== RUN   TestCatalogHidesPrivateDataFromUser/без_токена_-_401
+=== RUN   TestCatalogHidesPrivateDataFromUser/неизвестная_находка_-_404_обеим_ролям
+--- PASS: TestCatalogHidesPrivateDataFromUser (1.19s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/каталог_пользователя_без_закрытых_сведений (0.00s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/зарезервированная_находка_в_каталог_пользователя_не_попадает (0.00s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/карточка_пользователю_без_закрытых_сведений (0.00s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/карточка_недоступной_находки_пользователю_-_404 (0.00s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/сотрудник_видит_все_находки_целиком (0.00s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/без_токена_-_401 (0.00s)
+    --- PASS: TestCatalogHidesPrivateDataFromUser/неизвестная_находка_-_404_обеим_ролям (0.00s)
+PASS
+ok  	github.com/vputt/rbpo_pvkg/internal/storage/postgres	5.436s
+# код возврата: 0
+
+## 3. Проверка на подмену: обработчик отдаёт пользователю полную структуру (только локально, не коммитится)
+$ git diff -- internal/httpapi/claims.go
+diff --git a/internal/httpapi/claims.go b/internal/httpapi/claims.go
+index 24e69d6..15ce77c 100644
+--- a/internal/httpapi/claims.go
++++ b/internal/httpapi/claims.go
+@@ -93,7 +93,7 @@ func (h *ClaimHandlers) Card(w http.ResponseWriter, r *http.Request) {
+ 	case identity.Role == domain.RoleStaff:
+ 		writeJSON(w, http.StatusOK, dto.ClaimFull(claim))
+ 	default:
+-		writeJSON(w, http.StatusOK, dto.ClaimPublic(claim))
++		writeJSON(w, http.StatusOK, dto.ClaimFull(claim))
+ 	}
+ }
+ 
+$ PVKG_TEST_DSN=… go test -count=1 -tags=integration -v -run '^TestDecisionsAndIssuance$/^owner_reads_approved_claim_without_private_fields$' ./internal/storage/postgres/
+=== RUN   TestDecisionsAndIssuance
+=== RUN   TestDecisionsAndIssuance/owner_reads_approved_claim_without_private_fields
+    decisions_route_integration_test.go:75: ответ пользователю содержит "storage_location": {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"","private_marks":"","status":"reserved","created_by":0,"created_at":"0001-01-01T00:00:00Z"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-06T18:02:49.717641+03:00","created_at":"2026-12-06T18:02:48.99045+03:00"}
+    decisions_route_integration_test.go:75: ответ пользователю содержит "private_marks": {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"","private_marks":"","status":"reserved","created_by":0,"created_at":"0001-01-01T00:00:00Z"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-06T18:02:49.717641+03:00","created_at":"2026-12-06T18:02:48.99045+03:00"}
+    decisions_route_integration_test.go:75: ответ пользователю содержит "created_by": {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"","private_marks":"","status":"reserved","created_by":0,"created_at":"0001-01-01T00:00:00Z"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-06T18:02:49.717641+03:00","created_at":"2026-12-06T18:02:48.99045+03:00"}
+    decisions_route_integration_test.go:80: owner: {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"","private_marks":"","status":"reserved","created_by":0,"created_at":"0001-01-01T00:00:00Z"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-06T18:02:49.717641+03:00","created_at":"2026-12-06T18:02:48.99045+03:00"}
+    decisions_route_integration_test.go:81: staff: {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"reserved","created_by":1,"created_at":"2026-12-06T18:02:48.987979+03:00"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-06T18:02:49.717641+03:00","created_at":"2026-12-06T18:02:48.99045+03:00"}
+--- FAIL: TestDecisionsAndIssuance (2.32s)
+    --- FAIL: TestDecisionsAndIssuance/owner_reads_approved_claim_without_private_fields (0.00s)
+FAIL
+FAIL	github.com/vputt/rbpo_pvkg/internal/storage/postgres	2.499s
+FAIL
+# код возврата: 1
+
+## 4. Обработчик возвращён
+$ git checkout -- internal/httpapi/claims.go && git diff --stat -- internal/
+ .../storage/postgres/decisions_route_integration_test.go  | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+$ PVKG_TEST_DSN=… go test -count=1 -tags=integration -run '^TestDecisionsAndIssuance$/^owner_reads_approved_claim_without_private_fields$' ./internal/storage/postgres/
+ok  	github.com/vputt/rbpo_pvkg/internal/storage/postgres	2.511s
+# код возврата: 0
