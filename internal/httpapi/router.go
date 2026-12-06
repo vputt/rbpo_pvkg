@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"context"
-	"io"
 	"net/http"
 	"time"
 
@@ -30,13 +29,13 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 	router := http.NewServeMux()
 	router.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		io.WriteString(w, "{\"status\":\"ok\"}")
+		writeBody(w, []byte("{\"status\":\"ok\"}"))
 	})
 	router.HandleFunc("GET /ready", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if deps.Readiness == nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
-			io.WriteString(w, "{\"status\":\"unavailable\"}")
+			writeBody(w, []byte("{\"status\":\"unavailable\"}"))
 			return
 		}
 
@@ -44,11 +43,11 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 		defer cancel()
 		if err := deps.Readiness.Ping(ctx); err != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
-			io.WriteString(w, "{\"status\":\"unavailable\"}")
+			writeBody(w, []byte("{\"status\":\"unavailable\"}"))
 			return
 		}
 
-		io.WriteString(w, "{\"status\":\"ready\"}")
+		writeBody(w, []byte("{\"status\":\"ready\"}"))
 	})
 	if deps.Auth != nil && deps.Auth.Login != nil {
 		router.HandleFunc("POST /api/auth/login", deps.Auth.Login)

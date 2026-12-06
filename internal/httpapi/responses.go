@@ -42,10 +42,21 @@ func writeJSON(w http.ResponseWriter, status int, payload any) {
 		log.Printf("ответ не сформирован: %v", err)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusInternalServerError)
-		io.WriteString(w, `{"error":{"code":"internal_error","message":"внутренняя ошибка"}}`)
+		writeBody(w, []byte(`{"error":{"code":"internal_error","message":"внутренняя ошибка"}}`))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	w.Write(body)
+	writeBody(w, body)
+}
+
+func writeBody(w http.ResponseWriter, body []byte) {
+	n, err := w.Write(body)
+	if err != nil {
+		log.Printf("ошибка записи HTTP-ответа: %v", err)
+		return
+	}
+	if n != len(body) {
+		log.Printf("ошибка записи HTTP-ответа: %v", io.ErrShortWrite)
+	}
 }
