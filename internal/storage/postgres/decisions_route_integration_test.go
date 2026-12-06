@@ -66,6 +66,21 @@ func TestDecisionsAndIssuance(t *testing.T) {
 		t.Fatalf("decided_by=%d want %d", approved.DecidedBy[claimA], staff.ID)
 	}
 
+	t.Run("owner reads approved claim without private fields", func(t *testing.T) {
+		path := fmt.Sprintf("/api/claims/%d", claimA)
+		own := claimGet(router, userToken, path)
+		if own.Code != http.StatusOK || !strings.Contains(own.Body.String(), `"status":"approved"`) {
+			t.Fatalf("status=%d: %s", own.Code, own.Body.String())
+		}
+		assertNoPrivateData(t, own.Body.String())
+		full := claimGet(router, staffToken, path)
+		if !strings.Contains(full.Body.String(), "гравировка ВМ-114") {
+			t.Fatalf("staff sees no private marks, so the check above proves nothing: %s", full.Body.String())
+		}
+		t.Logf("owner: %s", own.Body.String())
+		t.Logf("staff: %s", full.Body.String())
+	})
+
 	for name, path := range map[string]string{
 		"repeat approval": fmt.Sprintf("/api/claims/%d/approve", claimA),
 		"second approval": fmt.Sprintf("/api/claims/%d/approve", claimB),
