@@ -1,0 +1,20 @@
+Проверка цепочки SR-04
+Версия кода: 1b2aba04097a12560a8188b2b40da8a696221720
+Дата: 2026-12-06
+
+Базовый прогон
+Команда: go test -v -count=1 -tags=integration -run '^(TestConcurrentApprovalOnlyOneSucceeds|TestDecisionsAndIssuance)$' ./internal/storage/postgres
+TestDecisionsAndIssuance: PASS
+TestConcurrentApprovalOnlyOneSucceeds: PASS
+Итог: PASS, пакет выполнен за 7.038s.
+
+Контроль 1: временно убран FOR UPDATE у находки, индекс оставлен
+TestConcurrentApprovalOnlyOneSucceeds: PASS
+Итог: индекс запретил второе approved, ошибка уникальности преобразована в 409.
+
+Контроль 2: временно убраны FOR UPDATE у находки и частичный уникальный индекс
+TestConcurrentApprovalOnlyOneSucceeds: FAIL
+Первая итерация: statuses=200,200
+Итог: тест обнаружил двойное одобрение.
+
+После контрольных прогонов временные изменения восстановлены. Код продукта и миграция совпадают с версией 1b2aba0.
