@@ -18,7 +18,14 @@ import (
 	"github.com/vputt/rbpo_pvkg/internal/storage/postgres"
 )
 
-const shutdownTimeout = 5 * time.Second
+// Обоснование значений HTTP-таймаутов — в docs/checks/avc-01.md.
+const (
+	shutdownTimeout   = 5 * time.Second
+	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 10 * time.Second
+	writeTimeout      = 10 * time.Second
+	idleTimeout       = 60 * time.Second
+)
 
 var (
 	buildVersion = "dev"
@@ -99,7 +106,11 @@ func run() error {
 
 func newServer(addr string, handler http.Handler) *http.Server {
 	return &http.Server{
-		Addr:    addr,
-		Handler: handler,
+		Addr:              addr,
+		Handler:           handler,
+		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
+		IdleTimeout:       idleTimeout,
 	}
 }
