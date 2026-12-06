@@ -1,0 +1,124 @@
+{
+	"Golang errors": {},
+	"Issues": [
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials: Password in URL",
+			"file": "internal/config/config_test.go",
+			"code": "9: \n10: const testDSN = \"postgres://pvkg:pvkg_local_password@localhost:55432/pvkg?sslmode=disable\"\n11: \n",
+			"line": "10",
+			"column": "7",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "internal/httpapi/responses.go",
+			"code": "13: \tcodeInvalidRequest     = \"invalid_request\"\n14: \tcodeInvalidCredentials = \"invalid_credentials\"\n15: \tcodeTooManyAttempts    = \"too_many_attempts\"\n",
+			"line": "14",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "internal/httpapi/responses.go",
+			"code": "13: \tcodeInvalidRequest     = \"invalid_request\"\n14: \tcodeInvalidCredentials = \"invalid_credentials\"\n15: \tcodeTooManyAttempts    = \"too_many_attempts\"\n",
+			"line": "14",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "internal/httpapi/auth_test.go",
+			"code": "14: \n15: const invalidCredentialsBody = `{\"error\":{\"code\":\"invalid_credentials\",\"message\":\"неверный логин или пароль\"}}`\n16: \n",
+			"line": "15",
+			"column": "7",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "cmd/seed-users/main.go",
+			"code": "23: \tenvStaffLogin    = \"PVKG_SEED_STAFF_LOGIN\"\n24: \tenvStaffPassword = \"PVKG_SEED_STAFF_PASSWORD\"\n25: )\n",
+			"line": "24",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "HIGH",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "798",
+				"url": "https://cwe.mitre.org/data/definitions/798.html"
+			},
+			"rule_id": "G101",
+			"details": "Potential hardcoded credentials",
+			"file": "cmd/seed-users/main.go",
+			"code": "21: \tenvUserLogin     = \"PVKG_SEED_USER_LOGIN\"\n22: \tenvUserPassword  = \"PVKG_SEED_USER_PASSWORD\"\n23: \tenvStaffLogin    = \"PVKG_SEED_STAFF_LOGIN\"\n",
+			"line": "22",
+			"column": "2",
+			"nosec": false,
+			"suppressions": null
+		},
+		{
+			"severity": "MEDIUM",
+			"confidence": "LOW",
+			"cwe": {
+				"id": "400",
+				"url": "https://cwe.mitre.org/data/definitions/400.html"
+			},
+			"rule_id": "G112",
+			"details": "Potential Slowloris Attack because ReadHeaderTimeout is not configured in the http.Server",
+			"file": "cmd/server/main.go",
+			"code": "66: \t})\n67: \tserver := \u0026http.Server{\n68: \t\tAddr:    cfg.Addr,\n69: \t\tHandler: router,\n70: \t}\n71: \n",
+			"line": "67-70",
+			"column": "13",
+			"nosec": false,
+			"suppressions": null
+		}
+	],
+	"Stats": {
+		"files": 68,
+		"lines": 6923,
+		"nosec": 0,
+		"found": 7
+	},
+	"GosecVersion": "dev"
+}

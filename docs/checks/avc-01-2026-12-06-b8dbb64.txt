@@ -1,0 +1,59 @@
+# AVC-01: вывод проверок, 2026-12-06, Go go1.26.11, Darwin arm64
+
+## 1. Негативная проверка до исправления: 09477a8 (сервер без таймаутов, тест добавлен), чистая выгрузка git archive 09477a8
+$ go test -count=1 -v -run TestServerClosesConnectionWithUnfinishedHeaders ./cmd/server
+=== RUN   TestServerClosesConnectionWithUnfinishedHeaders
+    main_test.go:63: connection with unfinished headers is still open after 10s
+--- FAIL: TestServerClosesConnectionWithUnfinishedHeaders (10.00s)
+FAIL
+FAIL	github.com/vputt/rbpo_pvkg/cmd/server	10.476s
+FAIL
+exit code: 1
+
+## 2. Та же проверка после исправления: b8dbb64
+$ go test -count=1 -v -run TestServerClosesConnectionWithUnfinishedHeaders ./cmd/server
+=== RUN   TestServerClosesConnectionWithUnfinishedHeaders
+    main_test.go:68: server closed the connection with unfinished headers after 5s, sent ""
+--- PASS: TestServerClosesConnectionWithUnfinishedHeaders (5.00s)
+PASS
+ok  	github.com/vputt/rbpo_pvkg/cmd/server	5.213s
+exit code: 0
+
+## 3. Регрессионный прогон на b8dbb64
+$ go build ./... && go vet ./...
+exit code: 0
+$ go test -count=1 ./...
+?   	github.com/vputt/rbpo_pvkg/cmd/seed-users	[no test files]
+ok  	github.com/vputt/rbpo_pvkg/cmd/server	5.323s
+ok  	github.com/vputt/rbpo_pvkg/internal/config	0.507s
+?   	github.com/vputt/rbpo_pvkg/internal/domain	[no test files]
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	0.206s
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	0.689s
+ok  	github.com/vputt/rbpo_pvkg/internal/service	1.811s
+?   	github.com/vputt/rbpo_pvkg/internal/storage/postgres	[no test files]
+exit code: 0
+$ PVKG_TEST_DSN=… go test -count=1 -race -tags=integration ./...   (локальный PostgreSQL 18.3)
+?   	github.com/vputt/rbpo_pvkg/cmd/seed-users	[no test files]
+ok  	github.com/vputt/rbpo_pvkg/cmd/server	6.720s
+ok  	github.com/vputt/rbpo_pvkg/internal/config	1.959s
+?   	github.com/vputt/rbpo_pvkg/internal/domain	[no test files]
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	2.372s
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	2.150s
+ok  	github.com/vputt/rbpo_pvkg/internal/service	11.811s
+ok  	github.com/vputt/rbpo_pvkg/internal/storage/postgres	219.359s
+exit code: 0
+
+## 4. Стенд из b8dbb64
+$ PVKG_VERSION=chain-avc-01 PVKG_COMMIT=b8dbb64 docker compose up --build -d
+образ app: sha256:33a8a1c3f812b29d33351829c8cc40f63d4864ae08b7106a03c951f4a4f80dfe linux/arm64
+журнал запуска: 2026/12/06 20:21:18 версия: chain-avc-01, коммит: b8dbb64
+$ docker compose port app 8080
+0.0.0.0:8080
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/health ; /ready
+health: 200, ready: 200
+$ curl -X POST http://127.0.0.1:8080/api/auth/login -d '{"login":"demo-user","password":"…"}'
+login: code and time 200 0.209693 s, token received (not shown)
+$ curl http://127.0.0.1:8080/api/items -H 'Authorization: Bearer …'
+catalog: code and time 200 0.002908 s
+$ slow client: connect, send "GET /health HTTP/1.1\r\nHost: localhost\r\n" and nothing more, wait up to 15 s
+connection closed by the stand after 5.0 s, received b''

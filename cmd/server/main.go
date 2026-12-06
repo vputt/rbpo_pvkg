@@ -18,7 +18,14 @@ import (
 	"github.com/vputt/rbpo_pvkg/internal/storage/postgres"
 )
 
-const shutdownTimeout = 5 * time.Second
+// Обоснование значений HTTP-таймаутов — в docs/checks/avc-01.md.
+const (
+	shutdownTimeout   = 5 * time.Second
+	readHeaderTimeout = 5 * time.Second
+	readTimeout       = 10 * time.Second
+	writeTimeout      = 10 * time.Second
+	idleTimeout       = 60 * time.Second
+)
 
 var (
 	buildVersion = "dev"
@@ -64,10 +71,7 @@ func run() error {
 		Identify:  service.NewSessions(postgres.NewSessionStore(pool)),
 		Readiness: pool,
 	})
-	server := &http.Server{
-		Addr:    cfg.Addr,
-		Handler: router,
-	}
+	server := newServer(cfg.Addr, router)
 
 	signalContext, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -98,4 +102,15 @@ func run() error {
 		return fmt.Errorf("HTTP API: %w", err)
 	}
 	return nil
+}
+
+func newServer(addr string, handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr:              addr,
+		Handler:           handler,
+		ReadHeaderTimeout: readHeaderTimeout,
+		ReadTimeout:       readTimeout,
+		WriteTimeout:      writeTimeout,
+		IdleTimeout:       idleTimeout,
+	}
 }
