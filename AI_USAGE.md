@@ -333,3 +333,24 @@
 **Фактическая проверка:** M1 открыл сохранённый вывод тестов. На строке 207 там `--- PASS: TestConcurrentApprovalOnlyOneSucceeds`, в конце файла — код выхода 0. На GitHub M1 открыл прогон 47808551931: коммит `ba41bcb`, все три задания зелёные, артефакты те же, что сохранены в `docs/checks/candidate/ci-ba41bcb/`. Сам выполнил `git diff --stat 087a943 ba41bcb -- internal migrations cmd/seed-users ':!*_test.go'` и получил только `responses.go` и `router.go`.
 
 **Связанный результат:** ветка `docs/evidence`, запись `EVIDENCE.md`.
+
+---
+
+**Участник:** `M1`
+
+**Задача:** Закрытие пробелов G-01 и G-03: отзыв роли и выдача по обращению другой находки.
+
+**Характер использования:** ИИ выполнил следующее:
+- написал подтест отзыва роли в `identity_integration_test.go`;
+- написал юнит-тест `Issue` с заглушкой репозитория;
+- показал контрольное падение каждого теста: убрал из подтеста сам отзыв роли, а из `Issue` — условие `selected.ItemID != item.ID`, затем всё восстановил;
+- повторил полный прогон на `61d9ca0`, сохранил артефакты CI этого коммита;
+- обновил индекс, проверки кандидата и описания в `DESIGN-CASE.md`, `SECURITY-OVERVIEW.md` и `README.md`.
+
+От ИИ пришли проверка SR-03 юнит-тестом, раз через API случай недостижим, и контрольный случай с согласованными данными. Он показывает, что отказ вызван именно связью, а не неисправной заглушкой.
+
+**Что вошло в проект:** `internal/service/decisions_test.go`, подтест в `internal/storage/postgres/identity_integration_test.go`, запись `docs/checks/gaps-2026-12-07-61d9ca0.md`, обновлённые `docs/checks/candidate/` и `EVIDENCE.md`, абзацы в `DESIGN-CASE.md`, `SECURITY-OVERVIEW.md` и `README.md`, строка в `CONTRIBUTIONS.md`.
+
+**Фактическая проверка:** M1 сам убрал из `Issue` условие `selected.ItemID != item.ID` и запустил `TestIssueRefusesClaimOfAnotherItem`: случай `approved_claim_of_another_item` упал с `error = <nil>`. После `git restore` все три случая прошли. В сохранённом выводе на строке 235 M1 нашёл `PASS` у подтеста `role_revocation_is_seen_by_the_next_request`. На GitHub открыл прогон 47837343775: коммит `61d9ca0`, все три задания зелёные.
+
+**Связанный результат:** ветка `test/gaps`, коммит `61d9ca0`, запись `docs/checks/gaps-2026-12-07-61d9ca0.md`.

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:3c153834-3b2f-4c64-898a-8b73b1e76662",
+  "serialNumber": "urn:uuid:9decb2b8-4abc-4bef-be12-512d18188193",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-07T11:18:03Z",
+    "timestamp": "2026-12-07T14:04:28Z",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -46,11 +46,11 @@
       }
     ],
     "component": {
-      "bom-ref": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207111707-ba41bcb8a8df?type=module",
+      "bom-ref": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207140315-61d9ca029ac9?type=module",
       "type": "application",
       "name": "github.com/vputt/rbpo_pvkg",
-      "version": "v0.0.0-20261207111707-ba41bcb8a8df",
-      "purl": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207111707-ba41bcb8a8df?goarch=amd64\u0026goos=linux\u0026type=module",
+      "version": "v0.0.0-20261207140315-61d9ca029ac9",
+      "purl": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207140315-61d9ca029ac9?goarch=amd64\u0026goos=linux\u0026type=module",
       "externalReferences": [
         {
           "url": "https://github.com/vputt/rbpo_pvkg",
@@ -213,7 +213,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207111707-ba41bcb8a8df?type=module",
+      "ref": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207140315-61d9ca029ac9?type=module",
       "dependsOn": [
         "pkg:golang/github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa?type=module",
         "pkg:golang/github.com/jackc/pgx/v5@v5.13.0?type=module",

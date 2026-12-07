@@ -3,10 +3,10 @@
   "Trivy": {
     "Version": "0.77.0"
   },
-  "ReportID": "01a25039-7fc6-7b78-a026-2f1886401c52",
-  "CreatedAt": "2026-12-07T11:17:55.270752995Z",
-  "ArtifactID": "sha256:ca19d667477291391c8957ce67f0d1556781370bcb03b14356502772c006a224",
-  "ArtifactName": "pvkg:ba41bcb8a8df072c11ea33ecf300c683a7116e9d",
+  "ReportID": "01a250d1-8881-703d-a9e9-b0b2e900d2a7",
+  "CreatedAt": "2026-12-07T14:03:58.977017078Z",
+  "ArtifactID": "sha256:560795266cfc4297adaccb32d3bae0e68ae07bfd4662b7021d6a145acefc96cd",
+  "ArtifactName": "pvkg:61d9ca029ac98f6949189f34d794f36e9834cbb3",
   "ArtifactType": "container_image",
   "Metadata": {
     "Size": 29067264,
@@ -14,25 +14,25 @@
       "Family": "alpine",
       "Name": "3.24.4"
     },
-    "ImageID": "sha256:283d61d8a43eece192b453df1c76f2082d578d25ee8fed7232bb244fc11dc12f",
+    "ImageID": "sha256:b67debf6586528891b6ee3c6659fe34f3992692703c26fa5f677836ab038b752",
     "DiffIDs": [
       "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
-      "sha256:8e5f74d21d7e1c6d9114d1f140b31ca7820ee6871bc47b00690e34926f80b3f9",
-      "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd",
-      "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe",
-      "sha256:5ba02989ba56ba519927a0ca93f5dd59a415ccb9347129fad204b4d477187f3b",
-      "sha256:8aeb310089e65e79c809ba4c3abe3da9c443131a4df82a09028445fe0e8a2726"
+      "sha256:a14d4c5a278288f446b70f67b1c6516c42b428b76cc4236e164a42eb9cbd5a86",
+      "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa",
+      "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b",
+      "sha256:fd86f45a0a8e3bd72e87dc30fedce927ebd4e8e3e31089c663c727b69cfadf20",
+      "sha256:e8ade46f0ca6677e7aba54fae56cb2c7bb3fd7e36f38a37716401883569af723"
     ],
     "RepoTags": [
-      "pvkg:ba41bcb8a8df072c11ea33ecf300c683a7116e9d"
+      "pvkg:61d9ca029ac98f6949189f34d794f36e9834cbb3"
     ],
     "RepoDigests": [
-      "pvkg@sha256:283d61d8a43eece192b453df1c76f2082d578d25ee8fed7232bb244fc11dc12f"
+      "pvkg@sha256:b67debf6586528891b6ee3c6659fe34f3992692703c26fa5f677836ab038b752"
     ],
-    "Reference": "pvkg:ba41bcb8a8df072c11ea33ecf300c683a7116e9d",
+    "Reference": "pvkg:61d9ca029ac98f6949189f34d794f36e9834cbb3",
     "ImageConfig": {
       "architecture": "amd64",
-      "created": "2026-12-07T11:17:41.935968532Z",
+      "created": "2026-12-07T14:03:47.087189047Z",
       "history": [
         {
           "created": "2026-11-05T18:00:28Z",
@@ -46,44 +46,44 @@
           "empty_layer": true
         },
         {
-          "created": "2026-12-07T11:17:24Z",
+          "created": "2026-12-07T14:03:28Z",
           "created_by": "RUN /bin/sh -c addgroup -S pvkg \u0026\u0026 adduser -S -G pvkg pvkg # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:46Z",
           "created_by": "COPY /out/server /usr/local/bin/server # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:46Z",
           "created_by": "COPY /out/seed-users /usr/local/bin/seed-users # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:46Z",
           "created_by": "COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:47Z",
           "created_by": "RUN /bin/sh -c chmod 0555 /usr/local/bin/docker-entrypoint.sh # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:47Z",
           "created_by": "USER pvkg",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:47Z",
           "created_by": "EXPOSE 8080/tcp",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2026-12-07T11:17:41Z",
+          "created": "2026-12-07T14:03:47Z",
           "created_by": "ENTRYPOINT [\"/usr/local/bin/docker-entrypoint.sh\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
@@ -94,11 +94,11 @@
         "type": "layers",
         "diff_ids": [
           "sha256:75f1d9657d880da5f75298e8f40e9928bb6e260c50d26f97af196845307e3064",
-          "sha256:8e5f74d21d7e1c6d9114d1f140b31ca7820ee6871bc47b00690e34926f80b3f9",
-          "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd",
-          "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe",
-          "sha256:5ba02989ba56ba519927a0ca93f5dd59a415ccb9347129fad204b4d477187f3b",
-          "sha256:8aeb310089e65e79c809ba4c3abe3da9c443131a4df82a09028445fe0e8a2726"
+          "sha256:a14d4c5a278288f446b70f67b1c6516c42b428b76cc4236e164a42eb9cbd5a86",
+          "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa",
+          "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b",
+          "sha256:fd86f45a0a8e3bd72e87dc30fedce927ebd4e8e3e31089c663c727b69cfadf20",
+          "sha256:e8ade46f0ca6677e7aba54fae56cb2c7bb3fd7e36f38a37716401883569af723"
         ]
       },
       "config": {
@@ -123,34 +123,34 @@
       },
       {
         "Size": 10752,
-        "Digest": "sha256:7cafcd22563995d2334c67025821aef124acf2dcb089c861ebdd4c56a90ba38e",
-        "DiffID": "sha256:8e5f74d21d7e1c6d9114d1f140b31ca7820ee6871bc47b00690e34926f80b3f9"
+        "Digest": "sha256:2a8129e2563c596056d78d3b973b6ce5902604e0a50a3e61566659374aae12cc",
+        "DiffID": "sha256:a14d4c5a278288f446b70f67b1c6516c42b428b76cc4236e164a42eb9cbd5a86"
       },
       {
         "Size": 10780160,
-        "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-        "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+        "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+        "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
       },
       {
         "Size": 9555456,
-        "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-        "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+        "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+        "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
       },
       {
         "Size": 3584,
-        "Digest": "sha256:94e1844ceccdbe97b01cf55eaf93e941345299fa0a0977ed7e12b0dea40bda72",
-        "DiffID": "sha256:5ba02989ba56ba519927a0ca93f5dd59a415ccb9347129fad204b4d477187f3b"
+        "Digest": "sha256:7002c732b6bed1cca0211c4d6d25f7a86ef365816b87a5dd66099b684b315b1d",
+        "DiffID": "sha256:fd86f45a0a8e3bd72e87dc30fedce927ebd4e8e3e31089c663c727b69cfadf20"
       },
       {
         "Size": 3584,
-        "Digest": "sha256:cb6312b2ff6e9f757ac633f6596ca170d5d1f466115dbaf4cbc24febd9d35479",
-        "DiffID": "sha256:8aeb310089e65e79c809ba4c3abe3da9c443131a4df82a09028445fe0e8a2726"
+        "Digest": "sha256:400f231d7e0fbd0a45b201361474627bda5d7aa8784d3c5f3a4055c5f4dd0897",
+        "DiffID": "sha256:e8ade46f0ca6677e7aba54fae56cb2c7bb3fd7e36f38a37716401883569af723"
       }
     ]
   },
   "Results": [
     {
-      "Target": "pvkg:ba41bcb8a8df072c11ea33ecf300c683a7116e9d (alpine 3.24.4)",
+      "Target": "pvkg:61d9ca029ac98f6949189f34d794f36e9834cbb3 (alpine 3.24.4)",
       "Class": "os-pkgs",
       "Type": "alpine",
       "Packages": [
@@ -818,7 +818,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:2b33bf5f0ad241f76c530cb816b3a207d429327114f5e2518cb153a158b1284b",
+          "Fingerprint": "sha256:31f91e16655b1b483577521ca90abbfe8802ee88738d191691d1ae894d21382e",
           "Title": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root",
           "Description": "Alpine Linux busybox-extras-openrc 1.38.0-r8 starts BusyBox httpd without an explicit document root or reduced-privilege user when HTTPD_OPTS is unset. In the validated standard OpenRC boot path, the service runs as UID/GID 0 with / as its working directory and listens on port 80. Because BusyBox uses its current directory as the default HTTP home, an unauthenticated network client can retrieve URL-addressable files and special filesystem objects that the root process can open.",
           "Severity": "HIGH",
@@ -867,7 +867,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:503e4c974511bd7328716631a75a38750776bd40bb481811e1b02ed442bf5ea4",
+          "Fingerprint": "sha256:5c19c382ff251a1f04ab8d4e5984bbe4ddb51d9508a23844d8156036f9413f5a",
           "Title": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root",
           "Description": "Alpine Linux busybox-extras-openrc 1.38.0-r8 starts BusyBox httpd without an explicit document root or reduced-privilege user when HTTPD_OPTS is unset. In the validated standard OpenRC boot path, the service runs as UID/GID 0 with / as its working directory and listens on port 80. Because BusyBox uses its current directory as the default HTTP home, an unauthenticated network client can retrieve URL-addressable files and special filesystem objects that the root process can open.",
           "Severity": "HIGH",
@@ -916,7 +916,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:022484a2aaa5f71d14e90e40e7cf29629141e975e1c9b9f264e61437d81b2972",
+          "Fingerprint": "sha256:7230e151c5ebda8dcc6794783b1f3c020d47682a241bcbe5cb907f29b5477d61",
           "Title": "openssl: OpenSSL: Denial of Service via unbounded QUIC frame queueing",
           "Description": "Issue summary: The QUIC stack queues a RETIRE_CONNECTION_ID frame also for\nretransmitted NEW_CONNECTION_ID frames. This allows a remote malicious\nQUIC stack to queue an unlimited number of RETIRE_CONNECTION_ID frames.\n\nImpact summary: A malicious remote QUIC peer can trigger an out-of-memory\ncondition causing a Denial of Service.\n\nCWE: CWE-770: Allocation of Resources Without Limits or Throttling\n\nDescription: The earlier fix for CVE-2026-84784 was not complete. It\nfailed to ignore retransmissions of the NEW_CONNECTION_ID frame. The QUIC\nimplementation created and inserted a RETIRE_CONNECTION_ID frame for every\nretransmitted NEW_CONNECTION_ID frame it received and there was no limit\non how many RETIRE_CONNECTION_ID frames were queued.\n\nThis issue allows a malicious remote QUIC stack to trigger an unbounded\nallocation of memory and eventually an out-of-memory (OOM) condition.\n\nFIPS impact: no\nThe FIPS module is not affected as the QUIC implementation is outside the\nOpenSSL FIPS module boundary.",
           "Severity": "HIGH",
@@ -976,7 +976,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:82d62f3028ca3208f18c2b93e4bd3712db244673f58ecee5ae40d513b96e1c1b",
+          "Fingerprint": "sha256:c9cbe948a1343f575824fb5ba6fbd87410c6ae8123a1a24c3f06172cc6a5ce74",
           "Title": "openssl: openssl: Denial of Service via memory leak in QUIC stream handling",
           "Description": "Issue summary: A QUIC server that rejects a stream opened by the peer may\nretain that stream's state for the lifetime of the connection if the peer\nresets the stream before the rejection is signalled, even though the peer's\nstream credit is returned.\n\nImpact summary: A remote client that completes a QUIC handshake can repeatedly\nopen and reset streams, causing server memory to grow without bound until the\nprocess runs out of memory and every connection on it is lost. This is a\nDenial of Service.\n\nCWE: CWE-401: Missing Release of Memory after Effective Lifetime\n\nDescription: QUIC servers track each stream the peer opens. When the incoming\nstream policy rejects a stream, OpenSSL schedules a STOP_SENDING frame, marks\nthe stream deleted and returns the peer's stream credit. A deleted stream is\ncollected only once its receive part is fully drained, which for a rejected\nstream means the STOP_SENDING has been acknowledged. If the peer sends\nRESET_STREAM first, the reset cancels the pending STOP_SENDING, so it is never\nsent or acknowledged and the stream is never collected.\n\nThe default configuration reaches this path. Once a connection has a default\nstream, meaning the application has read from or written to the connection as\nthe tutorial server does, the effective incoming stream policy rejects streams\nthe application does not accept. Applications that set the REJECT policy\nexplicitly are affected too.\n\nEach retained stream costs about 300 bytes, and the peer's stream credit\nwindow paces how quickly they accumulate. A client that keeps the connection\nopen and keeps opening and resetting streams grows server memory without\nbound. The severity is Low because growth is slow, needs a long-lived\nconnection, and causes no memory corruption or disclosure.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "HIGH",
@@ -1034,7 +1034,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:4d35ed1b1a59355b9be75d23961e15dbeefd09b09672e2b511978c61e5b4d183",
+          "Fingerprint": "sha256:f65726c7de443075159c5b57266a98d528cdcad3fac79bc2fe1214d482148dc1",
           "Title": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption",
           "Description": "Issue summary: Encrypting a CMS message to an EC certificate whose group order\nis 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely.\n\nImpact summary: An attacker able to supply the recipient certificate to an\napplication performing CMS encryption can cause that application to loop\nindefinitely, consuming CPU and resulting in Denial of Service.\n\nCWE: CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')\n\nDescription: CMS_encrypt() and CMS_encrypt_ex() encrypt a message to one or\nmore recipient certificates and, for an EC recipient, generate an ephemeral\nkey in the recipient's group. If the certificate declares a group order of 1,\nrandom scalar generation can only produce zero. The key generation routine\nthen retries without limit while waiting for a nonzero private scalar, so the\ncall never returns.\n\nThe OpenSSL TLS and QUIC implementations do not use this path. An application\nis exposed only if it calls CMS_encrypt() or CMS_encrypt_ex() with a recipient\ncertificate whose EC parameters are attacker-controlled. Certificates with\nnormal EC group orders do not trigger the loop.\n\nOpenSSL 4.0 and later reject unknown explicit EC groups in default builds.\nThese versions are affected only when configured with the\nenable-ec_explicit_curves option.\n\nThe result is a hang that consumes a CPU core until the process is\ninterrupted, a Denial of Service. The severity is Low because the attacker\nmust supply the recipient certificate and the application must choose to\nencrypt to it; ordinary CMS encryption to trusted recipients is unaffected.\n\nThe fix makes EC key generation fail when the group has no valid nonzero\nprivate scalar, instead of retrying indefinitely.\n\nFIPS impact: no\nThe FIPS modules in 4.1, 4.0, 3.5 and 3.0 are not affected. The FIPS provider\ndoes not support arbitrary explicit EC domain parameters, so an order-1 group\nis rejected during key import before the vulnerable key generation path is\nreached.",
           "Severity": "MEDIUM",
@@ -1094,7 +1094,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:c3de7f4b879762a076be8df5b5cc18eb4fdf618aa319428da36af598495718bf",
+          "Fingerprint": "sha256:438677d82b75820bb8d290fc1cc396195ce36395521f4746f995fd9862341925",
           "Title": "openssl: openssl: Denial of Service via crafted CMS or PKCS#7 SignedData message",
           "Description": "Issue summary: Verifying a maliciously crafted CMS or PKCS#7 SignedData\nmessage with CRL checking enabled may consume excessive CPU time, growing with\nthe square of the message size.\n\nImpact summary: An attacker who can submit a CMS or PKCS#7 SignedData message\nto an application that verifies it with CRL checking enabled can occupy a CPU\ncore for seconds to minutes, causing Denial of Service. Applications that\nleave CRL checking disabled are not affected.\n\nCWE: CWE-407: Inefficient Algorithmic Complexity\n\nDescription: With CRL checking enabled, OpenSSL compares each CRL distribution\npoint of a certificate against the issuing distribution point of every\ncandidate CRL. For a nameRelativeToCRLIssuer distribution point, the full name\nis the CRL issuer name with the relative name appended. Since the change that\ndeferred this computation, crl_crldp_check() rebuilds that full name for each\ncandidate CRL and frees it again.\n\nCMS_verify() and PKCS7_verify() take both the distribution points and the\ncandidate CRLs from the message, and this scoring runs before any signature is\nchecked. An application is exposed only if it sets X509_V_FLAG_CRL_CHECK on\nthe store and does not pass CMS_NOCRL or PKCS7_NOCRL; CRL checking is off by\ndefault. In TLS the CRLs come from the local store, so a peer controls only\nthe distribution point count.\n\nThe cost grows with the product of the distribution point count, the CRL count\nand the issuer name length, all chosen by the message author; a few hundred\nkilobytes can occupy a CPU core for tens of seconds. Verification still fails\nas it should, with no crash, no incorrect result and no memory growth.\nRequiring CRL checking is what limits the severity.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "MEDIUM",
@@ -1155,7 +1155,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:1f1be62339a8ae81ceea642848c15e66f44e7dfde2e3f62df29fbb19e912a25d",
+          "Fingerprint": "sha256:e75466ebf52cf92703a0b2195d814a264e4a70a0aaa9b5b4451e255fdce6fcf3",
           "Title": "openssl: OpenSSL: Denial of Service via NULL pointer dereference during DANE TLSA record processing",
           "Description": "Issue summary: A DANE-enabled TLS client may crash by dereferencing a NULL\npointer when processing an unusual combination of certificate and TLSA\nrecords.\n\nImpact summary: The impact is limited to a client crash (potential Denial\nof Service).\n\nCWE: CWE-476: NULL Pointer Dereference\n\nDescription: A DANE-enabled TLS client that supports TLSA records with at\nleast one of the PKIX-TA(0) or PKIX-EE(1) usages alongside the DANE-TA(2)\nusage may crash by dereferencing a NULL pointer if the server claims a trusted\nCA's certificate to be its end-entity certificate and has an unusual mix of\nassociated TLSA records.\n\nDANE SMTP clients should not be affected since only the\nDANE-TA(2) and DANE-EE(3) TLSA record usages are specified applicable\nin SMTP.  For example, the Postfix MTA is not affected, while the Exim\nMTA does not at present use OpenSSL's DANE implementation.\n\nUse of DANE in validation of RFC7250 raw public keys (RPKs) is also\nunaffected, as these only use DANE-EE(3) TLSA records.\n\nOnly applications that support combining the DANE PKI with a traditional PKI\nare potentially affected.  A DANE-enabled browser or similar, that uses\nOpenSSL's DANE API could be affected.\n\nFIPS impact: no\nThe DANE API is outside the FIPS module boundary.",
           "Severity": "MEDIUM",
@@ -1215,7 +1215,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:996d12216713d67815f01770d519288013d4d668b730b5b7d5fbee724aaec823",
+          "Fingerprint": "sha256:5b2f5eeb33ccadcb73c23566ccf2f263884e071534dc26a114c9a25d33febb46",
           "Title": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing",
           "Description": "Issue summary: A retransmitted QUIC CRYPTO frame can release packet storage\nwhile the TLS record layer retains a direct pointer into that storage causing\nuse after free.\n\nImpact summary: A malicious QUIC server can cause a heap-use-after-free read\nin the OpenSSL QUIC client. The server can also identify one allocator-adjacent\nbyte through the client's protected Handshake response.\n\nCWE: CWE-416: Use After Free\n\nDescription: During CRYPTO stream processing, a pointer into the first frame's\nmemory on the stream is lent to the TLS handshake processing. The memory\nmust remain stable until it is processed and released. However the processing\nof retransmitted CRYPTO frames could release the memory if the retransmitted\nframe fully overlapped the existing frame. This then causes use-after-free read\nwhen the TLS handshake processing continues.\n\nThe use-after-free read can lead to a Denial-of-Service of the client\napplication or a minor leak of information about the heap memory contents\nthat might be overwritten with other data, subsequently allocated by\nthe application, to the peer.\n\nFIPS impact: no\nThe FIPS module is not affected as the QUIC implementation is outside of\nthe OpenSSL FIPS module boundary.",
           "Severity": "MEDIUM",
@@ -1273,7 +1273,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:70c4814959b66fe234acedbb611d1a81cc812f08c8692ac5bc01dd1cc6e648b8",
+          "Fingerprint": "sha256:b84e01e9579822ddf8fc896b6f9e084a88cd21ae7240ae7e50197c0d004f37b7",
           "Title": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV",
           "Description": "Issue summary: Setting an AES-GCM-SIV IV shorter than the expected nonce\nlength via EVP_CipherInit_ex() may trigger a heap out-of-bounds read.\nSupplying a longer IV is silently truncated instead of rejected.\n\nImpact summary: An application passing a caller-supplied IV of the wrong\nlength may crash or read beyond its buffer. Because trailing IV bytes are\nignored, an attacker who knows one message and tag may forge messages under a\ndifferent IV.\n\nCWE: CWE-125: Out-of-bounds Read\n\nDescription: AES-GCM-SIV copies the caller-supplied IV or nonce into its\ninternal state using a copy whose length is taken from the expected nonce size\nrather than from the length the caller actually provided. When the caller\npasses a shorter IV, the copy reads past the end of the caller's buffer;\nAddressSanitizer confirms a heap out-of-bounds read reached through\nEVP_CipherInit_ex() into ossl_aes_gcm_siv_init(). When the caller passes a\nlonger IV, the implementation silently discards the trailing bytes instead of\nrejecting the length.\n\nThe truncation breaks the binding between the IV and the computed\nauthentication tag. An attacker who has observed a message and its tag under\none IV can produce a message and tag that verify under a different IV whose\nfirst bytes match, since the surplus bytes never influence the computation.\nThe message itself is unchanged, so this is a failure of IV commitment rather\nthan a classic existential forgery.\n\nOnly applications that call EVP_CipherInit_ex() (or the equivalent provider\ncipher initialization) with an IV length other than the standard 12 bytes for\nAES-GCM-SIV are affected. The severity is limited because the out-of-bounds\nread is small and attacker-controlled only in length, and the forgery requires\nan unusual IV length choice by the application.\n\nFIPS impact: no\nThe FIPS modules are not affected by this issue, as AES-GCM-SIV is not an\napproved algorithm.",
           "Severity": "MEDIUM",
@@ -1333,7 +1333,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:00a8bcf537e6fdfcf74cd338ef1cdf54bfd9e54df0e0589293fbdd1cf432befc",
+          "Fingerprint": "sha256:eda4234ec97a7f1350459b23a987026e932576017daee3c3e3035b79c752e8b6",
           "Title": "openssl: openssl: Denial of Service via malformed PEM data in PEM_X509_INFO_read_bio_ex",
           "Description": "Issue summary: When an application passes a stack to\nPEM_X509_INFO_read_bio_ex() to add entries to, and reading fails,\nOpenSSL frees every entry in the stack, both the old ones and any new\nones, but leaves them in the stack.\n\nImpact summary: An application that passes an existing stack to\nPEM_X509_INFO_read_bio_ex() and keeps using it after a failed read may\nuse memory that was already freed. This can cause a crash or, in\nprinciple, memory corruption. Malformed PEM data can make the read fail,\nbut only applications that pass an existing stack are affected, and\nOpenSSL itself does not do this.\n\nCWE: CWE-416: Use After Free\n\nDescription: PEM_X509_INFO_read_bio_ex() reads certificates, CRLs and\nprivate keys from PEM data and adds them to a stack of X509_INFO\nstructures. If the application passes a stack that is not NULL, the\nfunction adds the new entries to it and must leave the entries that are\nalready there unchanged.\n\nIf reading fails, the function frees every entry in the stack. This\nincludes the entries that were there before the call, and the entries\nadded by the call. It does not remove these entries from the stack, so\nthe stack keeps pointers to freed memory. The failure can happen at any\npoint, even before any entry was added. A PEM item with invalid content\nis enough.  This also happens if the stack was empty: entries added\nbefore the failure are freed but stay in the stack.\n\nAn application that then reads or frees the stack will use memory that\nwas already freed. This can crash the application or, in principle,\ncorrupt memory.\n\nOnly applications that pass a stack that is not NULL are affected.\nOpenSSL itself never does this. Its own callers, including the code that\nTLS uses to load CA certificates, always pass NULL. When the stack is\nNULL, the function frees only the entries that it created itself, which\nis safe. We expect that very few applications pass an existing stack. An\nattacker can make the read fail with malformed PEM data, but cannot make\nan application pass an existing stack.\n\nThe same problem affects PEM_X509_INFO_read_bio(), PEM_X509_INFO_read()\nand PEM_X509_INFO_read_ex(), which use the same code. OpenSSL 1.1.1 and\n1.0.2 have only the first two of these functions.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "LOW",
@@ -1393,7 +1393,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:df49ffdf116f5f03e5bdd72d0bcdfeaed33ec0928bb303f11ad1fc54ea2e6c72",
+          "Fingerprint": "sha256:9f75a527f4dc97f9ca31b28e0f700f48d837dcca2077ca46f2ac7c5453bc6045",
           "Title": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV",
           "Description": "Issue summary: An application that passes additional authenticated data to\nEVP_EncryptUpdate() or EVP_DecryptUpdate() after the plaintext when using\nAES-SIV may have that data excluded from authentication, while the call still\nreports success.\n\nImpact summary: Data an application intended to authenticate within a message\nis silently left unauthenticated. An attacker can forge the AAD in messages\nsent or received by such an application.\n\nCWE: CWE-345: Insufficient Verification of Data Authenticity\n\nDescription: AES-SIV in the default provider is an AEAD mode, and\nEVP_EncryptUpdate() and EVP_DecryptUpdate() are expected to fold every piece\nof additional authenticated data (AAD) into the S2V state before the tag is\ncomputed. When an application supplies AAD after the plaintext,\naes_siv_cipher() still hands it to ossl_siv128_aad(), but the tag has already\nbeen computed and that state is never read again. The call returns success and\nleaves nothing on the error queue.\n\nOnly applications that use AES-SIV through the default provider and pass AAD\nin that order are exposed. The usual sequence, setting the tag and supplying\nAAD before the ciphertext, is unaffected, and OpenSSL's own TLS, QUIC and CMS\nimplementations do not use AES-SIV this way. Other AEAD ciphers either reject\nlate AAD or authenticate it.\n\nA signer that supplies AAD after the plaintext produces a tag covering only\nthe AAD sent before it, so an attacker can drop the later AAD and the message\nstill verifies. The severity is Low because the flaw depends on an unusual\ncall order chosen by the application.\n\nFIPS impact: no\nThe AES-SIV algorithms are not FIPS validated.",
           "Severity": "LOW",
@@ -1444,7 +1444,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:c4619aa9b65f76180c1a88eef42f461e58c2804e373829d3f4384ecda25e1633",
+          "Fingerprint": "sha256:070e12bfc9780d3f783ada3eb69084b3c43da543575f30d5e8a9f69327abe2c5",
           "Title": "openssl: OpenSSL: Denial of Service via unbounded out-of-order QUIC stream fragment buffering",
           "Description": "Issue summary: A QUIC peer that sends many small out-of-order STREAM fragments\nwhile withholding the first byte of the stream may cause OpenSSL to buffer\na large number of reassembly nodes occupying much larger memory than\nthe actual data sent.\n\nImpact summary: A remote peer can pin large amounts of memory on a server that\naccepts incoming QUIC streams, potentially exhausting memory and causing\nDenial of Service.\n\nCWE: CWE-770: Allocation of Resources Without Limits or Throttling\n\nDescription: QUIC receive flow control limits the highest byte offset a peer\nmay reach on a stream. It does not limit how many out-of-order fragments the\nreceiver buffers. OpenSSL allocates a reassembly node for each non-adjacent\nSTREAM fragment and never caps the count. A peer that opens a stream and sends\nmany one-byte fragments at increasing offsets, while withholding the first\nbyte, makes the receiver retain one node per fragment without delivering any\ndata.\n\nOnly applications that accept incoming streams are exposed. With the default\npolicy, which rejects peer-initiated streams, the stream is torn down before\nstate accumulates. Because the read side never advances past the missing\nprefix, the flow control window never slides and the nodes stay pinned for the\nlife of the connection.\n\nThe per-stream window bounds the highest offset, so the memory one stream can\npin is finite, but it can reach tens of megabytes and, across many streams and\nconnections, drive memory pressure and Denial of Service. The severity is\nlimited because the exhaustion is bounded by flow control and requires a\nnon-default configuration.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "LOW",
@@ -1501,7 +1501,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:6e6beb6ddfc4d2f58e0a18f2ae68f417642f3c46303c145fb2d9bdc4d18b1c98",
+          "Fingerprint": "sha256:baf09d6048c33c893b77a619db55ab1c0cc9862aadde308b29ec5d777528b4b8",
           "Title": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection",
           "Description": "Issue summary: QUIC, when performing automated peer detection, may allow\nuninitialized stack data to leak into the received address which is then used\nas the destination for outgoing packets.\n\nImpact summary: Applications using QUIC's automated peer detection mechanism\nmay receive an invalid address, leading to connection loss and disclosure of\nuninitialized stack data to an attacker observing the outgoing network traffic.\n\nCWE: CWE-457 (Use of Uninitialized Variable)\n\nDescription: The OpenSSL QUIC stack contains a feature in which, when using an\nalready connected socket, it will auto-detect the peer address during the SSL\nhandshake.  This feature uses the getpeername() function, passing a buffer of\nsufficient length to hold any supported address family, but passes a buffer\nlength that is only sized such that larger addresses, such as IPv6, cannot be\nretrieved. The getpeername() function however, still returns the full address\nlength, which is accepted as the valid input buffer length, leading to the\naddress buffer containing uninitialized stack data instead of the actual peer\naddress. The invalid peer address is then used as destination for the outgoing\npackets which leads to a connectivity breakage and a leakage of the\nuninitialized stack data to passive network observers.\n\nFIPS impact: no\nThe FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this CVE as\nthe affected protocol is not implemented in the FIPS module.",
           "Severity": "LOW",
@@ -1559,7 +1559,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:977b8dcde8fc7c042e1a4bfda68c91986fd95bb00fd52f8704dc5f847e287492",
+          "Fingerprint": "sha256:bb2118111dbcf0f680a05fd3c7bea1f413de07f02025387b1f7427d10859ecdb",
           "Title": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update",
           "Description": "Issue summary: The AES-GCM-SIV implementation treats a zero-length Additional\nAuthenticated Data (AAD) update as a reset of all the AAD supplied so far,\ninstead of leaving the AAD unchanged. An application that supplies its AAD in\nseveral fragments, one of which is empty, therefore produces or verifies\nmessages whose authentication tag does not cover the AAD supplied before\nthe empty fragment.\n\nImpact summary: Data an application intended to authenticate alongside a\nmessage is silently left unauthenticated. An attacker can forge the AAD of such\na message.\n\nCWE: CWE-325: Missing Cryptographic Step\n\nDescription: An application passing AAD in multiple chunks of which some have\nzero length will have the previous AAD chunks effectively unauthenticated. Also,\non context re-initialisation, the AAD was not reset, which meant that any AAD\naccumulated from the previous context usage were also included in the AAD of the\nnew message.\n\nThe fix makes a zero-length AAD update a no-op and clears any accumulated AAD\nwhenever the context is re-initialised with a key or a nonce.\nA re-initialisation that only changes parameters keeps the AAD.\n\nFIPS impact: no\nThe FIPS modules are not affected, as AES-GCM-SIV is not a FIPS approved\nalgorithm and is implemented only in the default provider, outside the\nOpenSSL FIPS module boundary.",
           "Severity": "LOW",
@@ -1619,7 +1619,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:83eee97d0747e93b890fca8e24f049bd1445e6b199ff2ff7876c366cf31cbc26",
+          "Fingerprint": "sha256:1ceb8f01bd84e7eff86a7f79eae7019e4ef49d1fc9eb62e1d8293aded3e4cd1b",
           "Title": "openssl: OpenSSL: Denial of Service via unbounded QUIC frame queueing",
           "Description": "Issue summary: The QUIC stack queues a RETIRE_CONNECTION_ID frame also for\nretransmitted NEW_CONNECTION_ID frames. This allows a remote malicious\nQUIC stack to queue an unlimited number of RETIRE_CONNECTION_ID frames.\n\nImpact summary: A malicious remote QUIC peer can trigger an out-of-memory\ncondition causing a Denial of Service.\n\nCWE: CWE-770: Allocation of Resources Without Limits or Throttling\n\nDescription: The earlier fix for CVE-2026-84784 was not complete. It\nfailed to ignore retransmissions of the NEW_CONNECTION_ID frame. The QUIC\nimplementation created and inserted a RETIRE_CONNECTION_ID frame for every\nretransmitted NEW_CONNECTION_ID frame it received and there was no limit\non how many RETIRE_CONNECTION_ID frames were queued.\n\nThis issue allows a malicious remote QUIC stack to trigger an unbounded\nallocation of memory and eventually an out-of-memory (OOM) condition.\n\nFIPS impact: no\nThe FIPS module is not affected as the QUIC implementation is outside the\nOpenSSL FIPS module boundary.",
           "Severity": "HIGH",
@@ -1679,7 +1679,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:c1e35d374e27867e819cc447aa01043604d7429acdb234c411c06e8fd8ea0c2b",
+          "Fingerprint": "sha256:5d2d11e1ffff8b05a4598a6c126d3a04d16c4761531fc03b60cc08586de9fd5b",
           "Title": "openssl: openssl: Denial of Service via memory leak in QUIC stream handling",
           "Description": "Issue summary: A QUIC server that rejects a stream opened by the peer may\nretain that stream's state for the lifetime of the connection if the peer\nresets the stream before the rejection is signalled, even though the peer's\nstream credit is returned.\n\nImpact summary: A remote client that completes a QUIC handshake can repeatedly\nopen and reset streams, causing server memory to grow without bound until the\nprocess runs out of memory and every connection on it is lost. This is a\nDenial of Service.\n\nCWE: CWE-401: Missing Release of Memory after Effective Lifetime\n\nDescription: QUIC servers track each stream the peer opens. When the incoming\nstream policy rejects a stream, OpenSSL schedules a STOP_SENDING frame, marks\nthe stream deleted and returns the peer's stream credit. A deleted stream is\ncollected only once its receive part is fully drained, which for a rejected\nstream means the STOP_SENDING has been acknowledged. If the peer sends\nRESET_STREAM first, the reset cancels the pending STOP_SENDING, so it is never\nsent or acknowledged and the stream is never collected.\n\nThe default configuration reaches this path. Once a connection has a default\nstream, meaning the application has read from or written to the connection as\nthe tutorial server does, the effective incoming stream policy rejects streams\nthe application does not accept. Applications that set the REJECT policy\nexplicitly are affected too.\n\nEach retained stream costs about 300 bytes, and the peer's stream credit\nwindow paces how quickly they accumulate. A client that keeps the connection\nopen and keeps opening and resetting streams grows server memory without\nbound. The severity is Low because growth is slow, needs a long-lived\nconnection, and causes no memory corruption or disclosure.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "HIGH",
@@ -1737,7 +1737,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:2a42ced4e597d0b950aa10399bf67f4a260ebea52fd8308a99d0da8d095447e1",
+          "Fingerprint": "sha256:06c77b05d188dca879a6a19a0685986543acfb2aa954fc964aec6e4344429dc6",
           "Title": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption",
           "Description": "Issue summary: Encrypting a CMS message to an EC certificate whose group order\nis 1 may cause CMS_encrypt() or CMS_encrypt_ex() to loop indefinitely.\n\nImpact summary: An attacker able to supply the recipient certificate to an\napplication performing CMS encryption can cause that application to loop\nindefinitely, consuming CPU and resulting in Denial of Service.\n\nCWE: CWE-835: Loop with Unreachable Exit Condition ('Infinite Loop')\n\nDescription: CMS_encrypt() and CMS_encrypt_ex() encrypt a message to one or\nmore recipient certificates and, for an EC recipient, generate an ephemeral\nkey in the recipient's group. If the certificate declares a group order of 1,\nrandom scalar generation can only produce zero. The key generation routine\nthen retries without limit while waiting for a nonzero private scalar, so the\ncall never returns.\n\nThe OpenSSL TLS and QUIC implementations do not use this path. An application\nis exposed only if it calls CMS_encrypt() or CMS_encrypt_ex() with a recipient\ncertificate whose EC parameters are attacker-controlled. Certificates with\nnormal EC group orders do not trigger the loop.\n\nOpenSSL 4.0 and later reject unknown explicit EC groups in default builds.\nThese versions are affected only when configured with the\nenable-ec_explicit_curves option.\n\nThe result is a hang that consumes a CPU core until the process is\ninterrupted, a Denial of Service. The severity is Low because the attacker\nmust supply the recipient certificate and the application must choose to\nencrypt to it; ordinary CMS encryption to trusted recipients is unaffected.\n\nThe fix makes EC key generation fail when the group has no valid nonzero\nprivate scalar, instead of retrying indefinitely.\n\nFIPS impact: no\nThe FIPS modules in 4.1, 4.0, 3.5 and 3.0 are not affected. The FIPS provider\ndoes not support arbitrary explicit EC domain parameters, so an order-1 group\nis rejected during key import before the vulnerable key generation path is\nreached.",
           "Severity": "MEDIUM",
@@ -1797,7 +1797,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:eebbae2cc5215a957458d62d8022f76282eea5896f6d8ccab0967bbb0479b95b",
+          "Fingerprint": "sha256:8c06f2672616ab8d5fb4adde4a006e49ca9266925780e4a3693fd7a82a426fe3",
           "Title": "openssl: openssl: Denial of Service via crafted CMS or PKCS#7 SignedData message",
           "Description": "Issue summary: Verifying a maliciously crafted CMS or PKCS#7 SignedData\nmessage with CRL checking enabled may consume excessive CPU time, growing with\nthe square of the message size.\n\nImpact summary: An attacker who can submit a CMS or PKCS#7 SignedData message\nto an application that verifies it with CRL checking enabled can occupy a CPU\ncore for seconds to minutes, causing Denial of Service. Applications that\nleave CRL checking disabled are not affected.\n\nCWE: CWE-407: Inefficient Algorithmic Complexity\n\nDescription: With CRL checking enabled, OpenSSL compares each CRL distribution\npoint of a certificate against the issuing distribution point of every\ncandidate CRL. For a nameRelativeToCRLIssuer distribution point, the full name\nis the CRL issuer name with the relative name appended. Since the change that\ndeferred this computation, crl_crldp_check() rebuilds that full name for each\ncandidate CRL and frees it again.\n\nCMS_verify() and PKCS7_verify() take both the distribution points and the\ncandidate CRLs from the message, and this scoring runs before any signature is\nchecked. An application is exposed only if it sets X509_V_FLAG_CRL_CHECK on\nthe store and does not pass CMS_NOCRL or PKCS7_NOCRL; CRL checking is off by\ndefault. In TLS the CRLs come from the local store, so a peer controls only\nthe distribution point count.\n\nThe cost grows with the product of the distribution point count, the CRL count\nand the issuer name length, all chosen by the message author; a few hundred\nkilobytes can occupy a CPU core for tens of seconds. Verification still fails\nas it should, with no crash, no incorrect result and no memory growth.\nRequiring CRL checking is what limits the severity.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "MEDIUM",
@@ -1858,7 +1858,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:31d3a293e01a766a306e8b756954775d88c28e387b1ad89266781942b2ebf0a8",
+          "Fingerprint": "sha256:0c92bb5da0a985192943e583ee8fa41551ecd0cfd4a83758d024bb52af81764f",
           "Title": "openssl: OpenSSL: Denial of Service via NULL pointer dereference during DANE TLSA record processing",
           "Description": "Issue summary: A DANE-enabled TLS client may crash by dereferencing a NULL\npointer when processing an unusual combination of certificate and TLSA\nrecords.\n\nImpact summary: The impact is limited to a client crash (potential Denial\nof Service).\n\nCWE: CWE-476: NULL Pointer Dereference\n\nDescription: A DANE-enabled TLS client that supports TLSA records with at\nleast one of the PKIX-TA(0) or PKIX-EE(1) usages alongside the DANE-TA(2)\nusage may crash by dereferencing a NULL pointer if the server claims a trusted\nCA's certificate to be its end-entity certificate and has an unusual mix of\nassociated TLSA records.\n\nDANE SMTP clients should not be affected since only the\nDANE-TA(2) and DANE-EE(3) TLSA record usages are specified applicable\nin SMTP.  For example, the Postfix MTA is not affected, while the Exim\nMTA does not at present use OpenSSL's DANE implementation.\n\nUse of DANE in validation of RFC7250 raw public keys (RPKs) is also\nunaffected, as these only use DANE-EE(3) TLSA records.\n\nOnly applications that support combining the DANE PKI with a traditional PKI\nare potentially affected.  A DANE-enabled browser or similar, that uses\nOpenSSL's DANE API could be affected.\n\nFIPS impact: no\nThe DANE API is outside the FIPS module boundary.",
           "Severity": "MEDIUM",
@@ -1918,7 +1918,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:88343e95fb8d39a685674c8c6156d817678d7793406f31190f74c5ca03f69342",
+          "Fingerprint": "sha256:aea13548791163778a8df53975ccb171b211a4459b7665e0515df69ba854813f",
           "Title": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing",
           "Description": "Issue summary: A retransmitted QUIC CRYPTO frame can release packet storage\nwhile the TLS record layer retains a direct pointer into that storage causing\nuse after free.\n\nImpact summary: A malicious QUIC server can cause a heap-use-after-free read\nin the OpenSSL QUIC client. The server can also identify one allocator-adjacent\nbyte through the client's protected Handshake response.\n\nCWE: CWE-416: Use After Free\n\nDescription: During CRYPTO stream processing, a pointer into the first frame's\nmemory on the stream is lent to the TLS handshake processing. The memory\nmust remain stable until it is processed and released. However the processing\nof retransmitted CRYPTO frames could release the memory if the retransmitted\nframe fully overlapped the existing frame. This then causes use-after-free read\nwhen the TLS handshake processing continues.\n\nThe use-after-free read can lead to a Denial-of-Service of the client\napplication or a minor leak of information about the heap memory contents\nthat might be overwritten with other data, subsequently allocated by\nthe application, to the peer.\n\nFIPS impact: no\nThe FIPS module is not affected as the QUIC implementation is outside of\nthe OpenSSL FIPS module boundary.",
           "Severity": "MEDIUM",
@@ -1976,7 +1976,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:fea03f99fb493db0cc4ef819ae56ff7cdd42cc562f51d76f2305ffbc53c376f2",
+          "Fingerprint": "sha256:294bc6d278a07aef35adda5a470f001d98f230120ab6146becd62c6eca6faff0",
           "Title": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV",
           "Description": "Issue summary: Setting an AES-GCM-SIV IV shorter than the expected nonce\nlength via EVP_CipherInit_ex() may trigger a heap out-of-bounds read.\nSupplying a longer IV is silently truncated instead of rejected.\n\nImpact summary: An application passing a caller-supplied IV of the wrong\nlength may crash or read beyond its buffer. Because trailing IV bytes are\nignored, an attacker who knows one message and tag may forge messages under a\ndifferent IV.\n\nCWE: CWE-125: Out-of-bounds Read\n\nDescription: AES-GCM-SIV copies the caller-supplied IV or nonce into its\ninternal state using a copy whose length is taken from the expected nonce size\nrather than from the length the caller actually provided. When the caller\npasses a shorter IV, the copy reads past the end of the caller's buffer;\nAddressSanitizer confirms a heap out-of-bounds read reached through\nEVP_CipherInit_ex() into ossl_aes_gcm_siv_init(). When the caller passes a\nlonger IV, the implementation silently discards the trailing bytes instead of\nrejecting the length.\n\nThe truncation breaks the binding between the IV and the computed\nauthentication tag. An attacker who has observed a message and its tag under\none IV can produce a message and tag that verify under a different IV whose\nfirst bytes match, since the surplus bytes never influence the computation.\nThe message itself is unchanged, so this is a failure of IV commitment rather\nthan a classic existential forgery.\n\nOnly applications that call EVP_CipherInit_ex() (or the equivalent provider\ncipher initialization) with an IV length other than the standard 12 bytes for\nAES-GCM-SIV are affected. The severity is limited because the out-of-bounds\nread is small and attacker-controlled only in length, and the forgery requires\nan unusual IV length choice by the application.\n\nFIPS impact: no\nThe FIPS modules are not affected by this issue, as AES-GCM-SIV is not an\napproved algorithm.",
           "Severity": "MEDIUM",
@@ -2036,7 +2036,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:0d88d3dbb1c747d53cb0b719fd55ac3ac669e323cc6552d3894356c06cf66491",
+          "Fingerprint": "sha256:df00b5a41a676bd15e52cbcc8f085f2b9fd3edeb56ca346bff7dc4eac732fa44",
           "Title": "openssl: openssl: Denial of Service via malformed PEM data in PEM_X509_INFO_read_bio_ex",
           "Description": "Issue summary: When an application passes a stack to\nPEM_X509_INFO_read_bio_ex() to add entries to, and reading fails,\nOpenSSL frees every entry in the stack, both the old ones and any new\nones, but leaves them in the stack.\n\nImpact summary: An application that passes an existing stack to\nPEM_X509_INFO_read_bio_ex() and keeps using it after a failed read may\nuse memory that was already freed. This can cause a crash or, in\nprinciple, memory corruption. Malformed PEM data can make the read fail,\nbut only applications that pass an existing stack are affected, and\nOpenSSL itself does not do this.\n\nCWE: CWE-416: Use After Free\n\nDescription: PEM_X509_INFO_read_bio_ex() reads certificates, CRLs and\nprivate keys from PEM data and adds them to a stack of X509_INFO\nstructures. If the application passes a stack that is not NULL, the\nfunction adds the new entries to it and must leave the entries that are\nalready there unchanged.\n\nIf reading fails, the function frees every entry in the stack. This\nincludes the entries that were there before the call, and the entries\nadded by the call. It does not remove these entries from the stack, so\nthe stack keeps pointers to freed memory. The failure can happen at any\npoint, even before any entry was added. A PEM item with invalid content\nis enough.  This also happens if the stack was empty: entries added\nbefore the failure are freed but stay in the stack.\n\nAn application that then reads or frees the stack will use memory that\nwas already freed. This can crash the application or, in principle,\ncorrupt memory.\n\nOnly applications that pass a stack that is not NULL are affected.\nOpenSSL itself never does this. Its own callers, including the code that\nTLS uses to load CA certificates, always pass NULL. When the stack is\nNULL, the function frees only the entries that it created itself, which\nis safe. We expect that very few applications pass an existing stack. An\nattacker can make the read fail with malformed PEM data, but cannot make\nan application pass an existing stack.\n\nThe same problem affects PEM_X509_INFO_read_bio(), PEM_X509_INFO_read()\nand PEM_X509_INFO_read_ex(), which use the same code. OpenSSL 1.1.1 and\n1.0.2 have only the first two of these functions.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "LOW",
@@ -2096,7 +2096,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:bb868e95e520abcec9a92180ace0bd66653bd31b2b12b17b998356f7447aecd0",
+          "Fingerprint": "sha256:5979bdb5cd746d4b0fc6b8d4cdb8e33ef47fdddd35b6951f7cff9ea3cbca5a38",
           "Title": "openssl: openssl: Message forgery via improper processing of additional authenticated data in AES-SIV",
           "Description": "Issue summary: An application that passes additional authenticated data to\nEVP_EncryptUpdate() or EVP_DecryptUpdate() after the plaintext when using\nAES-SIV may have that data excluded from authentication, while the call still\nreports success.\n\nImpact summary: Data an application intended to authenticate within a message\nis silently left unauthenticated. An attacker can forge the AAD in messages\nsent or received by such an application.\n\nCWE: CWE-345: Insufficient Verification of Data Authenticity\n\nDescription: AES-SIV in the default provider is an AEAD mode, and\nEVP_EncryptUpdate() and EVP_DecryptUpdate() are expected to fold every piece\nof additional authenticated data (AAD) into the S2V state before the tag is\ncomputed. When an application supplies AAD after the plaintext,\naes_siv_cipher() still hands it to ossl_siv128_aad(), but the tag has already\nbeen computed and that state is never read again. The call returns success and\nleaves nothing on the error queue.\n\nOnly applications that use AES-SIV through the default provider and pass AAD\nin that order are exposed. The usual sequence, setting the tag and supplying\nAAD before the ciphertext, is unaffected, and OpenSSL's own TLS, QUIC and CMS\nimplementations do not use AES-SIV this way. Other AEAD ciphers either reject\nlate AAD or authenticate it.\n\nA signer that supplies AAD after the plaintext produces a tag covering only\nthe AAD sent before it, so an attacker can drop the later AAD and the message\nstill verifies. The severity is Low because the flaw depends on an unusual\ncall order chosen by the application.\n\nFIPS impact: no\nThe AES-SIV algorithms are not FIPS validated.",
           "Severity": "LOW",
@@ -2147,7 +2147,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:4914c020325a45f7e68f9a5b24cfb6b695c1da61d3a841a2d6861bddabe104cd",
+          "Fingerprint": "sha256:39e50dc35b7a9fc48e01b92eafb575780e923b53b2f982be36129ed4c5b65375",
           "Title": "openssl: OpenSSL: Denial of Service via unbounded out-of-order QUIC stream fragment buffering",
           "Description": "Issue summary: A QUIC peer that sends many small out-of-order STREAM fragments\nwhile withholding the first byte of the stream may cause OpenSSL to buffer\na large number of reassembly nodes occupying much larger memory than\nthe actual data sent.\n\nImpact summary: A remote peer can pin large amounts of memory on a server that\naccepts incoming QUIC streams, potentially exhausting memory and causing\nDenial of Service.\n\nCWE: CWE-770: Allocation of Resources Without Limits or Throttling\n\nDescription: QUIC receive flow control limits the highest byte offset a peer\nmay reach on a stream. It does not limit how many out-of-order fragments the\nreceiver buffers. OpenSSL allocates a reassembly node for each non-adjacent\nSTREAM fragment and never caps the count. A peer that opens a stream and sends\nmany one-byte fragments at increasing offsets, while withholding the first\nbyte, makes the receiver retain one node per fragment without delivering any\ndata.\n\nOnly applications that accept incoming streams are exposed. With the default\npolicy, which rejects peer-initiated streams, the stream is torn down before\nstate accumulates. Because the read side never advances past the missing\nprefix, the flow control window never slides and the nodes stay pinned for the\nlife of the connection.\n\nThe per-stream window bounds the highest offset, so the memory one stream can\npin is finite, but it can reach tens of megabytes and, across many streams and\nconnections, drive memory pressure and Denial of Service. The severity is\nlimited because the exhaustion is bounded by flow control and requires a\nnon-default configuration.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
           "Severity": "LOW",
@@ -2204,7 +2204,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:475970565b07bcd7135ed70192611feed837c2c36afeba3a4a5f577a6d932235",
+          "Fingerprint": "sha256:f4ad385910ad31e0f1b912f4d300b5f55a741216e040f34eaeb570eba98b649a",
           "Title": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection",
           "Description": "Issue summary: QUIC, when performing automated peer detection, may allow\nuninitialized stack data to leak into the received address which is then used\nas the destination for outgoing packets.\n\nImpact summary: Applications using QUIC's automated peer detection mechanism\nmay receive an invalid address, leading to connection loss and disclosure of\nuninitialized stack data to an attacker observing the outgoing network traffic.\n\nCWE: CWE-457 (Use of Uninitialized Variable)\n\nDescription: The OpenSSL QUIC stack contains a feature in which, when using an\nalready connected socket, it will auto-detect the peer address during the SSL\nhandshake.  This feature uses the getpeername() function, passing a buffer of\nsufficient length to hold any supported address family, but passes a buffer\nlength that is only sized such that larger addresses, such as IPv6, cannot be\nretrieved. The getpeername() function however, still returns the full address\nlength, which is accepted as the valid input buffer length, leading to the\naddress buffer containing uninitialized stack data instead of the actual peer\naddress. The invalid peer address is then used as destination for the outgoing\npackets which leads to a connectivity breakage and a leakage of the\nuninitialized stack data to passive network observers.\n\nFIPS impact: no\nThe FIPS modules in 4.0, 3.6, 3.5, 3.4, and 3.0 are not affected by this CVE as\nthe affected protocol is not implemented in the FIPS module.",
           "Severity": "LOW",
@@ -2262,7 +2262,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:999cdcf6517fcfbc9d7470f4b0377bdf3b614cdcfb210e8181a3bc774eb5523c",
+          "Fingerprint": "sha256:54adb997df501bd36783cc502f7fb996f51e28c9a0133a3e716d3de6b9668c7a",
           "Title": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update",
           "Description": "Issue summary: The AES-GCM-SIV implementation treats a zero-length Additional\nAuthenticated Data (AAD) update as a reset of all the AAD supplied so far,\ninstead of leaving the AAD unchanged. An application that supplies its AAD in\nseveral fragments, one of which is empty, therefore produces or verifies\nmessages whose authentication tag does not cover the AAD supplied before\nthe empty fragment.\n\nImpact summary: Data an application intended to authenticate alongside a\nmessage is silently left unauthenticated. An attacker can forge the AAD of such\na message.\n\nCWE: CWE-325: Missing Cryptographic Step\n\nDescription: An application passing AAD in multiple chunks of which some have\nzero length will have the previous AAD chunks effectively unauthenticated. Also,\non context re-initialisation, the AAD was not reset, which meant that any AAD\naccumulated from the previous context usage were also included in the AAD of the\nnew message.\n\nThe fix makes a zero-length AAD update a no-op and clears any accumulated AAD\nwhenever the context is re-initialised with a key or a nonce.\nA re-initialisation that only changes parameters keeps the AAD.\n\nFIPS impact: no\nThe FIPS modules are not affected, as AES-GCM-SIV is not a FIPS approved\nalgorithm and is implemented only in the default provider, outside the\nOpenSSL FIPS module boundary.",
           "Severity": "LOW",
@@ -2322,7 +2322,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:c0efc23a5d82a234e1a9e943a086da74adc243e10d1f14e899971920ebe134f3",
+          "Fingerprint": "sha256:10243ec81210d72ea08bfea418c3fd6211aa4ab27760b5982e6cd50c024ef43b",
           "Title": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root",
           "Description": "Alpine Linux busybox-extras-openrc 1.38.0-r8 starts BusyBox httpd without an explicit document root or reduced-privilege user when HTTPD_OPTS is unset. In the validated standard OpenRC boot path, the service runs as UID/GID 0 with / as its working directory and listens on port 80. Because BusyBox uses its current directory as the default HTTP home, an unauthenticated network client can retrieve URL-addressable files and special filesystem objects that the root process can open.",
           "Severity": "HIGH",
@@ -2371,7 +2371,7 @@
             "Name": "Alpine Secdb",
             "URL": "https://secdb.alpinelinux.org/"
           },
-          "Fingerprint": "sha256:b771e6586cdf9d95f4f424a2ff05e58d47e29a3f917cbfd7b1ed6149dd61573e",
+          "Fingerprint": "sha256:b3d2b005998eec6c85b6a2b8ecd5680f7e833c8e1d66cf350b826f8ead36186a",
           "Title": "Improper Restriction of Operations within the Bounds of a Memory Buffe ...",
           "Description": "Improper Restriction of Operations within the Bounds of a Memory Buffer vulnerability in OSGeo gdal (frmts/zlib/contrib/infback9 modules). This vulnerability is associated with program files inftree9.C‎.\n\nThis issue affects gdal: before 3.11.0.",
           "Severity": "MEDIUM",
@@ -2430,8 +2430,8 @@
             "stdlib@v1.26.11"
           ],
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "AnalyzedBy": "gobinary"
         },
@@ -2445,8 +2445,8 @@
           "Version": "v1.26.11",
           "Relationship": "direct",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "AnalyzedBy": "gobinary"
         },
@@ -2459,8 +2459,8 @@
           },
           "Version": "v0.0.0-20220416144525-469b46aa5efa",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2479,8 +2479,8 @@
           },
           "Version": "v1.0.0",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2499,8 +2499,8 @@
           },
           "Version": "v0.0.0-20240606120523-5a60cdf6a761",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2519,8 +2519,8 @@
           },
           "Version": "v5.13.0",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2539,8 +2539,8 @@
           },
           "Version": "v2.2.3",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2559,8 +2559,8 @@
           },
           "Version": "v0.59.0",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2579,8 +2579,8 @@
           },
           "Version": "v0.25.0",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2599,8 +2599,8 @@
           },
           "Version": "v0.44.0",
           "Layer": {
-            "Digest": "sha256:eac084366782a1a84deb2045375464ba3c35a4099af21309e87b496f38df0d5f",
-            "DiffID": "sha256:d3a74bc98c8acd265fc1391e535256e1159cfddc349cfe7e4c722dc3112314fe"
+            "Digest": "sha256:72faea206039b5f2120cc5bdb877dda954887e0707d467eb87c8930a20088396",
+            "DiffID": "sha256:185751cb3345ea3b4d8e358fad2a8a3b0cc0d7d1da3d942b1a8012e3184e955b"
           },
           "Digests": [
             {
@@ -2637,8 +2637,8 @@
             "stdlib@v1.26.11"
           ],
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "AnalyzedBy": "gobinary"
         },
@@ -2652,8 +2652,8 @@
           "Version": "v1.26.11",
           "Relationship": "direct",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "AnalyzedBy": "gobinary"
         },
@@ -2666,8 +2666,8 @@
           },
           "Version": "v0.0.0-20220416144525-469b46aa5efa",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2686,8 +2686,8 @@
           },
           "Version": "v1.0.0",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2706,8 +2706,8 @@
           },
           "Version": "v0.0.0-20240606120523-5a60cdf6a761",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2726,8 +2726,8 @@
           },
           "Version": "v5.13.0",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2746,8 +2746,8 @@
           },
           "Version": "v2.2.3",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2766,8 +2766,8 @@
           },
           "Version": "v0.59.0",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2786,8 +2786,8 @@
           },
           "Version": "v0.25.0",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
@@ -2806,8 +2806,8 @@
           },
           "Version": "v0.44.0",
           "Layer": {
-            "Digest": "sha256:44f13fd4ae3444f9264e06debb144903bd296699f5c29e91bb49df847213ec95",
-            "DiffID": "sha256:79e227e78ab0016969030f2de4e2d70dd8c0d3bc8409e355be01d038eba4d9bd"
+            "Digest": "sha256:995459d6a9d79e3fe90494f42bfd6646cf87e57eb42a4c910155ae36ff3ba890",
+            "DiffID": "sha256:aab4b8e285a8cb3580c32b12ecc134f08b2f7b698634565ec562ac328471cafa"
           },
           "Digests": [
             {
