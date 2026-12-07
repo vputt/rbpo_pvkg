@@ -1,518 +1,353 @@
 # Сервис «Найденные вещи»
 
-Серверное приложение для учёта найденных вещей и обработки обращений за их получением.
+Серверное приложение на Go и PostgreSQL для учёта найденных вещей. Сотрудник регистрирует находку, пользователь подаёт обращение с признаками вещи, сотрудник одобряет одно обращение и фиксирует выдачу. Команда: M1, M2.
 
-## Документация проекта
+Комплект по разделам EK3 §2:
 
-Вся проектная документация формируется по мере прохождения этапов:
+1. [Кандидат на выпуск](#1-кандидат-на-выпуск): версия, образ, код, запуск стенда и все тесты.
+2. [Концепция безопасности](#2-концепция-безопасности): требования по решениям - угроза, код, тест и команда проверки.
+3. [Подтверждение свойств](#3-подтверждение-свойств): цепочки SR-05 и SR-04, остальные проверки требований.
+4. [Автоматизированные проверки](#4-автоматизированные-проверки): цепочки AVC-01 и AVC-02, классы проверок, CI, реестр находок, индекс свидетельств.
+5. [Решение о выпуске](#5-решение-о-выпуске).
+6. [Вклад участников и использование ИИ](#6-вклад-участников-и-использование-ии).
 
-- [Паспорт проекта (PROJECT.md)](https://github.com/vputt/rbpo_pvkg/blob/main/PROJECT.md) - границы продукта, пользователи, сценарии и архитектура.
-- [Требования безопасности (SECURITY_REQUIREMENTS.md)](https://github.com/vputt/rbpo_pvkg/blob/main/SECURITY_REQUIREMENTS.md) - защитные свойства и критерии приёмки.
-- [Модель угроз (THREAT-MODEL.md)](https://github.com/vputt/rbpo_pvkg/blob/main/THREAT-MODEL.md) - потоки данных, границы доверия, угрозы и приоритеты.
-- [Проектные решения безопасности (DESIGN-CASE.md)](https://github.com/vputt/rbpo_pvkg/blob/main/DESIGN-CASE.md) - выбранные способы защиты и результаты проверок.
-- [Обзор концепции безопасности (SECURITY-OVERVIEW.md)](SECURITY-OVERVIEW.md) - сценарии, граница доверия и связи угроз, требований и решений на одной странице.
-- [Вклад участников (CONTRIBUTIONS.md)](https://github.com/vputt/rbpo_pvkg/blob/main/CONTRIBUTIONS.md) - конкретные результаты M1 и M2.
-- [Декларация использования ИИ (AI_USAGE.md)](https://github.com/vputt/rbpo_pvkg/blob/main/AI_USAGE.md)
-- [Реестр находок и решений (FINDINGS.md)](FINDINGS.md) - разбор сигналов анализаторов, принятые решения и состояние исправлений.
-- [Решение о выпуске (RELEASE-DECISION.md)](RELEASE-DECISION.md) - проверяемые условия и их текущее состояние.
-- [Индекс свидетельств (EVIDENCE.md)](EVIDENCE.md) - переходы от требований и условий допуска к результатам проверок кандидата.
+## 1. Кандидат на выпуск
 
-## Запуск
-
-Нужен Go 1.26 или новее. Окружения участников:
-
-| Участник | Окружение |
+| | |
 | --- | --- |
-| M1 | Go 1.27.0, macOS 15.6 (darwin/arm64) |
-| M2 | Go 1.26.4, Windows (amd64) |
+| Версия | проверенный код `61d9ca0`; итоговый тег `ek3` ставится на `main` после финальной сверки и мержа. Перед тегом сравнить код: `git diff --stat 61d9ca0 main -- . ':!*.md' ':!docs'`. Если вывод не пустой, повторить затронутые проверки |
+| Образ приложения | собран в CI из `61d9ca0`: ID `sha256:b67debf6586528891b6ee3c6659fe34f3992692703c26fa5f677836ab038b752`, Alpine 3.24.4, отчёт Trivy - [image-scan](docs/checks/candidate/ci-61d9ca0/image-scan/). В образ встраиваются версия и коммит, поэтому сборка из тега даст другой ID при том же коде |
+| Проверки кандидата | [docs/checks/candidate](docs/checks/candidate/README.md): все тесты локально - 134 `PASS`; [прогон CI 47837343775](https://github.com/vputt/rbpo_pvkg/actions/runs/47837343775) - три задания зелёные, артефакты сохранены |
+| Сборка | Go 1.26.11 (`golang:1.26.11-alpine3.23`), runtime `alpine:3.24.4`, процесс от непривилегированного `pvkg` - [Dockerfile](Dockerfile) |
+| Стенд | Docker Compose: `postgres:17-alpine`, миграции `migrate/migrate:v4.20.1`, приложение; порты только на `127.0.0.1` - [docker-compose.yml](docker-compose.yml) |
+| CI | [ci.yml](.github/workflows/ci.yml): задания `build-test`, `analysis`, `image` на каждом push |
+| Настройки | только из окружения, полный набор - [.env.example](.env.example): сессия 8 ч, блокировка входа после 5 неудач на 15 мин |
+| Данные | учебные записи `demo-user` (пользователь) и `demo-staff` (сотрудник); пароли - в локальном `.env`, его в репозитории нет |
 
-HTTP API использует стандартный пакет net/http, подключение к PostgreSQL - `pgx/v5`, миграции - `golang-migrate`.
+### Код
 
-### Стенд Docker Compose
+- [cmd/server/main.go](cmd/server/main.go) - запуск сервера; [таймауты HTTP](cmd/server/main.go#L21-L28) и [`newServer`](cmd/server/main.go#L107-L116); тест медленного клиента - [main_test.go](cmd/server/main_test.go)
+- [cmd/seed-users](cmd/seed-users/main.go) - создание учебных записей
+- [internal/httpapi](internal/httpapi) - HTTP-слой
+  - [router.go](internal/httpapi/router.go) - маршруты; проверку сессии и роли навешивает роутер, а не обработчик; защитные заголовки всех ответов
+  - [middleware.go](internal/httpapi/middleware.go) - `Authenticate` (токен → личность из БД) и `RequireRole`
+  - [dto](internal/httpapi/dto/dto.go) - состав запросов и ответов явным списком полей
+  - [decode.go](internal/httpapi/decode.go) - разбор тела: до 4 КиБ, только известные поля
+  - [auth.go](internal/httpapi/auth.go), [items.go](internal/httpapi/items.go), [claims.go](internal/httpapi/claims.go) - обработчики
+- [internal/service](internal/service) - правила: [вход и блокировка](internal/service/auth.go), [пароли](internal/service/users.go), [решения и выдача](internal/service/decisions.go), [обращения](internal/service/claims.go), [находки](internal/service/items.go)
+- [internal/storage/postgres](internal/storage/postgres) - SQL и транзакции; файлы `*_integration_test.go` гоняют запросы через настоящий роутер и настоящую базу
+- [internal/domain](internal/domain) - сущности и состояния
+- [migrations](migrations) - схема и уникальные индексы
+- [docs/checks](docs/checks) - сохранённые результаты проверок
 
-Основной способ локального запуска поднимает PostgreSQL, применяет миграции, создаёт учебные записи и запускает приложение одной командой. Нужны Docker Desktop и Docker Compose.
+### Запуск и тесты
 
-Один раз создать локальный файл настроек и заполнить в нём `POSTGRES_PASSWORD`, `PVKG_SEED_USER_PASSWORD` и `PVKG_SEED_STAFF_PASSWORD`. Пароли учебных записей должны различаться и содержать не менее 12 байт.
-
-macOS и Linux (zsh, bash):
-
-```sh
-cp .env.example .env
-```
-
-Windows (PowerShell):
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Перед запуском передать сборке текущий хеш и поднять стенд.
-
-macOS и Linux (zsh, bash):
-
-```sh
-export PVKG_COMMIT=$(git rev-parse --short HEAD)
-export PVKG_VERSION=dev
-docker compose up --build
-```
-
-Windows (PowerShell):
-
-```powershell
-$env:PVKG_COMMIT = git rev-parse --short HEAD
-$env:PVKG_VERSION = "dev"
-docker compose up --build
-```
-
-Хеш и версию сервер печатает при запуске, поэтому по журналу стенда видно, какая версия поднята.
-
-После готовности стенда:
-
-macOS и Linux (zsh, bash):
+Нужны Docker с Compose v2 и Go 1.26 или новее. Создайте `.env` из `.env.example` (`cp` в bash или `Copy-Item` в PowerShell), заполните `POSTGRES_PASSWORD`, `PVKG_SEED_USER_PASSWORD` и `PVKG_SEED_STAFF_PASSWORD`. Пароли учебных записей должны различаться и быть не короче 12 байт. Если `.env` уже существует, используйте его без повторного копирования.
 
 ```sh
+PVKG_VERSION=dev PVKG_COMMIT=$(git rev-parse --short HEAD) docker compose up --build -d
+docker compose logs app
 curl -i http://localhost:8080/health
 curl -i http://localhost:8080/ready
-curl -s -X POST http://localhost:8080/api/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"login":"demo-user","password":"пароль из .env"}'
-```
-
-Windows (PowerShell):
-
-```powershell
-Invoke-RestMethod http://localhost:8080/health
-Invoke-RestMethod http://localhost:8080/ready
-Invoke-RestMethod -Method Post http://localhost:8080/api/auth/login -ContentType "application/json" -Body '{"login":"demo-user","password":"пароль из .env"}'
-```
-
-Повторный запуск использует тот же том PostgreSQL. Остановить контейнеры можно через Ctrl+C или `docker compose down`. Удалить контейнеры вместе с данными:
-
-```powershell
-docker compose down -v
-```
-
-Образ собирается отдельно командой:
-
-```powershell
-docker build --build-arg VERSION=dev --build-arg COMMIT=$(git rev-parse --short HEAD) -t pvkg:dev .
-```
-
-В образ входят статические бинарники сервера и создания учебных записей. Процессы работают от непривилегированного пользователя `pvkg`; версия и хеш коммита выводятся при запуске сервера.
-
-Runtime-образ использует `alpine:3.24.4`. Сборка и проверка состава образа описаны в [результатах Trivy](docs/checks/image/README.md).
-
-### Переменные окружения
-
-Настройки читаются только из окружения; их значений в коде нет. Пример полного набора - [.env.example](.env.example). Локальный файл `.env` в репозиторий не попадает (см. [.gitignore](.gitignore)). Docker Compose читает `.env` при запуске, а при ручном запуске переменные нужно экспортировать в окружение.
-
-| Переменная | Обязательна | По умолчанию | Назначение |
-| --- | --- | --- | --- |
-| `PVKG_ADDR` | нет | `localhost:8080` | адрес, на котором слушает HTTP API; в контейнере `0.0.0.0:8080` |
-| `PVKG_DB_DSN` | **да** | - | строка подключения к PostgreSQL |
-| `PVKG_SESSION_TTL` | нет | `8h` | срок жизни серверной сессии (D-01) |
-| `PVKG_LOGIN_MAX_FAILS` | нет | `5` | неудачных попыток входа до блокировки (SR-09) |
-| `PVKG_LOGIN_LOCK_FOR` | нет | `15m` | срок блокировки после превышения порога (SR-09) |
-
-Длительности записываются как `8h`, `30m`, `15m30s`. Переменная, заданная пустой строкой, считается незаданной и получает значение по умолчанию.
-
-Без `PVKG_DB_DSN` сервер не запускается и сообщает, какой переменной не хватает:
-
-```
-настройки приложения: не задана обязательная переменная окружения PVKG_DB_DSN - строка подключения к PostgreSQL; пример набора настроек в .env.example
-```
-
-Сервер создаёт пул подключений из `PVKG_DB_DSN`. Недоступность базы не мешает запуску процесса: её состояние показывает `GET /ready`.
-
-### Ручной запуск PostgreSQL и миграций
-
-Для запуска приложения без Compose базу можно поднять отдельным контейнером. Команда ниже публикует порт БД на всех адресах хоста, поэтому не обеспечивает изоляцию от локальной сети; это ограничение ручного варианта отмечено в [F-08](FINDINGS.md#f-08-стенд-публиковал-порты-на-всех-адресах-хоста). Область решения о выпуске ограничена стендом Compose с привязкой к `127.0.0.1`.
-
-```powershell
-docker run --name pvkg-postgres -e POSTGRES_USER=pvkg -e POSTGRES_PASSWORD=pvkg_local_password -e POSTGRES_DB=pvkg -p 55432:5432 -d postgres:17-alpine
-docker exec pvkg-postgres pg_isready -U pvkg -d pvkg
-```
-
-Применение миграций из корня репозитория:
-
-```powershell
-docker run --rm --add-host=host.docker.internal:host-gateway -v "${PWD}/migrations:/migrations:ro" migrate/migrate:v4.20.1 -path=/migrations -database "postgres://pvkg:pvkg_local_password@host.docker.internal:55432/pvkg?sslmode=disable" up
-```
-
-Для интеграционных тестов один раз создать отдельную базу:
-
-```powershell
-docker exec pvkg-postgres createdb -U pvkg pvkg_test
-$env:PVKG_TEST_DSN = "postgres://pvkg:pvkg_local_password@localhost:55432/pvkg_test?sslmode=disable"
-go test -tags=integration ./...
-```
-
-Интеграционный тест откатывает и повторно применяет миграции в `pvkg_test`, поэтому `PVKG_TEST_DSN` нельзя направлять на рабочую базу.
-
-#### Своя установка PostgreSQL, без Docker
-
-Если PostgreSQL установлена локально, Docker для запуска и тестов не нужен. Миграции применяет `golang-migrate`: он уже есть среди зависимостей проекта, поэтому отдельно устанавливать его не требуется. Утилиты `createdb` и `psql` должны быть в `PATH` - в Postgres.app они лежат в `/Applications/Postgres.app/Contents/Versions/latest/bin`:
-
-```sh
-createdb pvkg
-go run -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate \
-  -path=migrations \
-  -database "postgres://$USER@localhost:5432/pvkg?sslmode=disable" up
-```
-
-Ожидаемый вывод - одна строка вида `1/u initial_schema (11ms)`; в базе появляются таблицы `users`, `sessions`, `items`, `claims`, `issuances` и служебная `schema_migrations`.
-
-Отдельная база для интеграционных тестов и их запуск:
-
-```sh
-createdb pvkg_test
-export PVKG_TEST_DSN="postgres://$USER@localhost:5432/pvkg_test?sslmode=disable"
+docker compose exec db createdb -U pvkg pvkg_test
+export PVKG_TEST_DSN="postgres://pvkg:<POSTGRES_PASSWORD>@localhost:55432/pvkg_test?sslmode=disable"
+go build ./...
+go vet ./...
 go test -count=1 -tags=integration ./...
 ```
 
-Тесты сами откатывают и применяют миграции в этой базе, поэтому отдельно готовить её схему не нужно.
+Ожидается: в журнале `версия: dev, коммит: <хеш>` (после установки тега можно собирать с `PVKG_VERSION=ek3`); `/health` и `/ready` отвечают `200` с `Cache-Control: no-store` и `X-Content-Type-Options: nosniff`; сборка и `vet` ничего не выводят; тесты - `ok` у шести пакетов, ни одного `FAIL`.
 
-### Учебные записи
+`createdb` нужен один раз. Интеграционные тесты пересоздают схему в отдельной базе `pvkg_test`; `PVKG_TEST_DSN` не должен указывать на рабочую `pvkg`.
 
-Пользователи не регистрируются через API: учебные записи создаёт команда `cmd/seed-users`. Пароль она хеширует `bcrypt` со стоимостью 12 (решение D-04), поэтому в таблицу `users` попадает только хеш.
-
-| Логин по умолчанию | Роль | Переменная логина | Переменная пароля |
-| --- | --- | --- | --- |
-| `demo-user` | `user` - Пользователь | `PVKG_SEED_USER_LOGIN` | `PVKG_SEED_USER_PASSWORD` |
-| `demo-staff` | `staff` - Сотрудник | `PVKG_SEED_STAFF_LOGIN` | `PVKG_SEED_STAFF_PASSWORD` |
-
-Пароли задаются только через окружение: значений по умолчанию у них нет, а в `.env.example` оставлены пустые поля. Команда требует пароль не короче 12 байт и разные пароли у двух записей; `bcrypt` учитывает только первые 72 байта.
-
-Нужны `PVKG_DB_DSN` и применённые миграции.
-
-macOS и Linux (zsh, bash):
-
-```sh
-export PVKG_SEED_USER_PASSWORD='...'
-export PVKG_SEED_STAFF_PASSWORD='...'
-go run ./cmd/seed-users
-```
-
-Windows (PowerShell):
+В PowerShell на Windows запуск и проверка стенда выглядят так:
 
 ```powershell
-$env:PVKG_SEED_USER_PASSWORD = "..."
-$env:PVKG_SEED_STAFF_PASSWORD = "..."
-go run ./cmd/seed-users
+$env:PVKG_VERSION = 'dev'
+$env:PVKG_COMMIT = git rev-parse --short HEAD
+docker compose up --build -d
+docker compose ps
+Invoke-WebRequest -UseBasicParsing http://localhost:8080/health | Select-Object StatusCode, Content
+Invoke-WebRequest -UseBasicParsing http://localhost:8080/ready | Select-Object StatusCode, Content
 ```
 
-Вывод - по строке на запись:
+Для интеграционных тестов один раз создайте базу командой `docker compose exec db createdb -U pvkg pvkg_test`, задайте `PVKG_TEST_DSN` с паролем из локального `.env` и выполните `go test -count=1 -tags=integration ./...`. Точная строка подключения и ожидаемый результат приведены в [проверках кандидата](docs/checks/candidate/README.md#как-повторить-тесты). Остановка: `docker compose down`; `docker compose down -v` также удаляет учебные данные.
 
-```text
-создана запись demo-user, роль user, id 1
-создана запись demo-staff, роль staff, id 2
-```
+### Маршруты API
 
-Повторный запуск безопасен и пароль существующей записи не меняет:
-
-```text
-запись demo-user уже существует, пароль не изменён
-```
-
-Чтобы выдать записи новый пароль, удалите её из таблицы `users` и запустите команду снова.
-
-### Ручной запуск сервера
-
-macOS и Linux (zsh, bash):
-
-```sh
-cp .env.example .env        # один раз, затем подставить локальные значения
-set -a; source .env; set +a
-go run ./cmd/server
-```
-
-`PVKG_DB_DSN` в `.env.example` указывает на базу стенда (`localhost:55432`, пользователь `pvkg`). При запуске вне стенда его нужно заменить на свою строку подключения, иначе процесс поднимется, но `/ready` ответит `503`, а вход - `500`.
-
-Windows (PowerShell):
-
-```powershell
-$env:PVKG_ADDR = "localhost:8080"
-$env:PVKG_DB_DSN = "postgres://pvkg:pvkg_local_password@localhost:55432/pvkg?sslmode=disable"
-go run ./cmd/server
-```
-
-Сервер слушает адрес из `PVKG_ADDR`. Остановка - Ctrl+C.
-
-В другом терминале:
-
-```sh
-curl -i http://localhost:8080/health
-```
-
-```powershell
-Invoke-RestMethod http://localhost:8080/health
-```
-
-Ожидаемый ответ - HTTP 200 и `{"status":"ok"}`.
-
-Проверка готовности приложения и базы:
-
-```powershell
-Invoke-RestMethod http://localhost:8080/ready
-```
-
-При доступной базе ответ - HTTP 200 и `{"status":"ready"}`. При недоступной базе `/ready` возвращает HTTP 503 и `{"status":"unavailable"}`, а `/health` продолжает отвечать HTTP 200. Ответ готовности не содержит строку подключения и ошибку драйвера.
-
-### Вход и токен сессии
-
-Вход обменивает логин и пароль учебной записи на токен сессии.
-
-macOS и Linux:
-
-```sh
-curl -s -X POST http://localhost:8080/api/auth/login \
-  -H 'Content-Type: application/json' \
-  -d '{"login":"demo-user","password":"..."}'
-```
-
-Windows (PowerShell):
-
-```powershell
-Invoke-RestMethod -Method Post http://localhost:8080/api/auth/login -ContentType "application/json" -Body '{"login":"demo-user","password":"..."}'
-```
-
-Ответ - HTTP 200, токен и срок его действия:
-
-```json
-{"token":"IQ8Wd...","expires_at":"2026-11-25T06:02:46.548922+03:00"}
-```
-
-Токен - 32 случайных байта в записи base64url, 43 символа. В базе его нет: в `sessions` попадают только SHA-256 токена, `user_id` и `expires_at`, равный времени входа плюс `PVKG_SESSION_TTL` (по умолчанию 8 часов). Срок отсчитывает сервер базы данных, а не приложение.
-
-Клиент передаёт токен заголовком `Authorization: Bearer <токен>`. Проверка сессии реализована: сервер считает SHA-256 переданного токена, находит неистёкшую сессию и одним запросом берёт идентификатор пользователя и **актуальную роль** из базы, поэтому смена роли в базе действует уже на следующем запросе. Отсутствующий, неразбираемый, неизвестный и истёкший токен дают `401` с телом `{"error":{"code":"unauthorized","message":"требуется действующий токен сессии"}}`. Поля `user_id` и `role`, переданные в запросе, личность не меняют. Этой проверкой закрыты маршруты находок и обращений.
-
-Отказы:
-
-| Случай | Код | Тело ответа |
+| Метод и путь | Действие | Доступ |
 | --- | --- | --- |
-| неверный пароль | `401` | `{"error":{"code":"invalid_credentials","message":"неверный логин или пароль"}}` |
-| неизвестный логин | `401` | то же тело, что и при неверном пароле |
-| неизвестное поле в теле или неразбираемый JSON | `400` | `{"error":{"code":"invalid_request","message":"тело запроса не разобрано: ожидаются только поля login и password"}}` |
-| запись заблокирована после неудачных попыток | `429` | `{"error":{"code":"too_many_attempts","message":"слишком много неудачных попыток входа, попробуйте позже"}}` |
+| `GET /health`, `GET /ready` | состояние процесса и БД | без входа |
+| `POST /api/auth/login` | вход и токен сессии | без входа |
+| `POST /api/items` | регистрация находки | сотрудник |
+| `GET /api/items`, `GET /api/items/{id}` | каталог и карточка | вошедший пользователь или сотрудник |
+| `POST /api/claims` | подача обращения | вошедший пользователь |
+| `GET /api/claims`, `GET /api/claims/{id}` | список и карточка обращения | владелец или сотрудник |
+| `POST /api/claims/{id}/approve`, `/reject`, `/issue` | решение и выдача | сотрудник |
 
-Неизвестный логин и неверный пароль отвечают одинаково и занимают одинаковое время: для неизвестного логина сервер сравнивает пароль с заготовленным хешем-заглушкой, иначе быстрый ответ сам сообщал бы, что такой записи нет.
+Для защищённых маршрутов нужен `Authorization: Bearer <токен>`. Состав запросов и ответов задан в [контрактах HTTP](internal/httpapi/dto/dto.go). Проверка ролей и маршруты - в [роутере](internal/httpapi/router.go).
+## 2. Концепция безопасности
 
-После `PVKG_LOGIN_MAX_FAILS` неудачных попыток подряд (по умолчанию 5) запись блокируется на `PVKG_LOGIN_LOCK_FOR` (по умолчанию 15 минут). Пока блокировка действует, вход отвечает `429` **до** проверки пароля - в том числе на верный пароль, и токен не выдаётся. Попытки во время блокировки её не продлевают. Когда срок истекает, счётчик обнуляется и у записи снова полный набор попыток; удачный вход тоже обнуляет счётчик. На учебном стенде блокировку можно снять досрочно:
+Исходные документы: [паспорт проекта](PROJECT.md), [требования SR](SECURITY_REQUIREMENTS.md), [модель угроз T](THREAT-MODEL.md), [проектные решения D](DESIGN-CASE.md), [обзор на одной странице](SECURITY-OVERVIEW.md).
 
-```sql
-UPDATE users SET failed_login_count = 0, locked_until = NULL WHERE login = 'demo-user';
-```
+Граница доверия одна: клиент ↔ API. Из запроса сервер берёт только токен сессии, а личность, роль, владельца, допустимость перехода и состав ответа определяет сам. Регистрировать находки, одобрять и отклонять обращения и фиксировать выдачу может только сотрудник, остальные [маршруты](internal/httpapi/router.go#L55-L73) доступны обеим ролям. Находка проходит состояния `available → reserved → issued`, обращение - `pending → approved → completed` или `pending → rejected`.
 
-### Регистрация находки
+После EK1 уточнены получение личности и актуальной роли из серверной сессии (D-01), состав публичных ответов включая вложенную находку в обращении (D-02), проверка связи и состояний при выдаче и защита от гонки (D-03), а также хранение паролей и ограничение подбора (D-04). Связи с кодом и проверками приведены ниже.
 
-Карточку находки создаёт только сотрудник. Запрос требует действующего токена сессии, роль берётся из базы при каждом запросе, а состояние и автора назначает сервер: в теле их передать нельзя.
+Требования сгруппированы по решениям. У каждого указаны угроза, код, тест и команда проверки. Команды выполняются из корня репозитория после [запуска](#запуск-и-тесты), в той же оболочке, где задан `PVKG_TEST_DSN`. Успешный прогон заканчивается `ok`; флаг `-v` печатает подтесты со строками `--- PASS`.
 
-macOS и Linux:
+### D-01: SR-07, SR-01, SR-02
 
-```sh
-curl -i -X POST http://localhost:8080/api/items \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T10:30:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114"}'
-```
+[Серверная сессия](DESIGN-CASE.md#d-01-серверная-сессия-и-проверка-доступа): случайный токен 32 байта, в БД хранится только его SHA-256, роль читается из БД при каждом запросе. JWT не взяли: роль, зашитую в токен, нельзя отозвать до его истечения. Цена - запрос к БД на каждый вызов; от кражи действующего токена решение не защищает.
 
-Windows (PowerShell):
-
-```powershell
-Invoke-RestMethod -Method Post http://localhost:8080/api/items -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T10:30:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114"}'
-```
-
-Ответ - HTTP 201 и полная карточка: сотруднику возвращаются и `storage_location`, и `private_marks`.
-
-```json
-{"item_id":1,"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T10:30:00Z","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"available","created_by":2,"created_at":"2026-12-01T13:10:52.418Z"}
-```
-
-Отказы:
-
-| Случай | Код | Тело ответа |
-| --- | --- | --- |
-| нет действующего токена | `401` | `{"error":{"code":"unauthorized","message":"требуется действующий токен сессии"}}` |
-| роль не `staff` | `403` | `{"error":{"code":"forbidden","message":"операция доступна только сотруднику"}}` |
-| неизвестное поле в теле, в том числе `status`, `created_by` или `item_id` | `400` | `{"error":{"code":"invalid_request","message":"тело запроса не разобрано: ожидаются только поля category, public_description, found_place, found_at, storage_location, private_marks"}}` |
-| пустое обязательное поле или время обнаружения в будущем | `400` | `{"error":{"code":"invalid_request","message":"находка заполнена неверно: <причина>"}}` |
-
-Роль проверяется **до** разбора тела: обычный пользователь получает `403` и на корректном запросе, и на неразбираемом, то есть форму служебного запроса по ответам не восстановить.
-
-### Каталог и карточка находки
-
-Состав ответа зависит от роли, которую сервер берёт из сессии. Обычный пользователь видит только находки в состоянии `available` и только открытые поля. Сотрудник видит все находки целиком.
-
-macOS и Linux:
+**[SR-07](SECURITY_REQUIREMENTS.md), [T-07](THREAT-MODEL.md#угрозы): личность и актуальную роль определяет сервер, без действующей сессии - `401`.** Код: [`Authenticate`](internal/httpapi/middleware.go#L21-L44), [роль из БД по сессии](internal/storage/postgres/sessions.go#L40-L56). Тест [`TestRequestIdentityComesFromTheServer`](internal/storage/postgres/identity_integration_test.go#L26): подставленные в запрос `user_id` и `role` ничего не меняют; тот же токен после повышения роли получает `201`, после отзыва - `403`; истёкшая сессия - `401`. Первая команда обращается к стенду без токена и получает `401`.
 
 ```sh
-curl -s http://localhost:8080/api/items -H "Authorization: Bearer $TOKEN"
-curl -s http://localhost:8080/api/items/1 -H "Authorization: Bearer $TOKEN"
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/claims
+go test -count=1 -v -tags=integration -run TestRequestIdentityComesFromTheServer ./internal/storage/postgres
 ```
 
-Windows (PowerShell):
+**[SR-01](SECURITY_REQUIREMENTS.md), [T-01](THREAT-MODEL.md#угрозы): служебные операции только сотруднику, иначе `403`.** Код: [`RequireRole`](internal/httpapi/middleware.go#L58-L69), его навешивает [роутер](internal/httpapi/router.go#L55-L73). Тесты: [`TestStaffOnlyItemRegistration`](internal/storage/postgres/items_route_integration_test.go#L23) - пользователь не регистрирует находку, без токена `401`; [`user cannot approve`](internal/storage/postgres/decisions_route_integration_test.go#L39) - пользователь не одобряет обращение, база не меняется.
 
-```powershell
-Invoke-RestMethod http://localhost:8080/api/items -Headers @{ Authorization = "Bearer $token" }
-Invoke-RestMethod http://localhost:8080/api/items/1 -Headers @{ Authorization = "Bearer $token" }
+```sh
+go test -count=1 -v -tags=integration -run TestStaffOnlyItemRegistration ./internal/storage/postgres
+go test -count=1 -v -tags=integration -run 'TestDecisionsAndIssuance/user_cannot_approve' ./internal/storage/postgres
 ```
 
-Ответ обычному пользователю - ни `storage_location`, ни `private_marks`, ни `created_by`:
+**[SR-02](SECURITY_REQUIREMENTS.md), [T-02](THREAT-MODEL.md#угрозы): чужое обращение не видно - `404`, как у несуществующего.** Код: фильтр по владельцу в SQL, [`ByIDForUser`](internal/storage/postgres/claims.go#L69-L77). Тесты: [чужое обращение скрыто тем же 404](internal/storage/postgres/claims_route_integration_test.go#L94), [список пользователя содержит только свои обращения](internal/storage/postgres/claims_route_integration_test.go#L108).
 
-```json
-[{"item_id":1,"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","status":"available"}]
+```sh
+go test -count=1 -v -tags=integration -run 'TestClaimSubmissionAndAccess/(чужое|список)' ./internal/storage/postgres
 ```
 
-Ответ сотруднику на тот же запрос - полные карточки, включая зарезервированные:
+### D-02: SR-05, SR-06
 
-```json
-[{"item_id":1,"category":"телефон","public_description":"чёрный смартфон в силиконовом чехле","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"available","created_by":2,"created_at":"2026-12-01T22:57:15.943385+03:00"},{"item_id":2,"category":"зонт","public_description":"синий зонт-автомат","found_place":"гардероб","found_at":"2026-12-01T12:00:00+03:00","storage_location":"сейф 7, полка 4","private_marks":"трещина на ручке","status":"reserved","created_by":2,"created_at":"2026-12-01T22:57:15.961371+03:00"}]
+[Раздельные контракты](DESIGN-CASE.md#d-02-раздельные-контракты-входных-и-публичных-данных): у запросов и ответов свои структуры с явным списком полей, неизвестное поле JSON даёт `400`. Публичная структура находки вложена и в обращение пользователя. Пользователь может подать обращение на любую находку и прочитать его, и полная находка в ответе выдала бы ему закрытые признаки для второго, «правильного» обращения.
+
+**[SR-05](SECURITY_REQUIREMENTS.md), [T-05](THREAT-MODEL.md#угрозы): пользователю только открытые поля находки, в том числе внутри своего обращения.** Код: [`Claims.Card`](internal/service/claims.go#L44-L49) выбирает состав по роли из сессии, [запрос не выбирает закрытые колонки](internal/storage/postgres/claims.go#L17-L18), в [`ItemPublicResponse`](internal/httpapi/dto/dto.go#L17-L24) их нет. Тесты: [каталог и карточка](internal/storage/postgres/items_route_integration_test.go#L111), [своё обращение до одобрения](internal/storage/postgres/claims_route_integration_test.go#L82), [после одобрения](internal/storage/postgres/decisions_route_integration_test.go#L69). У сотрудника закрытые поля есть, значит, в базе они заполнены. Разбор - [цепочка SR-05](#цепочка-sr-05-m1).
+
+```sh
+go test -count=1 -v -tags=integration -run TestCatalogHidesPrivateDataFromUser ./internal/storage/postgres
+go test -count=1 -v -tags=integration -run 'TestClaimSubmissionAndAccess/пользователь_читает' ./internal/storage/postgres
+go test -count=1 -v -tags=integration -run 'TestDecisionsAndIssuance/owner_reads' ./internal/storage/postgres
 ```
 
-Закрытые сведения ограничены на двух уровнях: публичный запрос не выбирает колонки `storage_location` и `private_marks` вовсе, и публичная структура ответа их не содержит. Снятие любого одного уровня видно в тестах.
+Контроль: если в [claims.go:96](internal/httpapi/claims.go#L96) заменить `ClaimPublic` на `ClaimFull`, последняя команда падает с сообщением `ответ пользователю содержит "storage_location"`. Вернуть код - `git restore internal/httpapi/claims.go`.
 
-Отказы:
+**[SR-06](SECURITY_REQUIREMENTS.md), [T-06](THREAT-MODEL.md#угрозы): служебные поля в обращении - `400`, автора и состояние назначает сервер.** Код: [`decodeRequest`](internal/httpapi/decode.go#L16-L24), [`Claims.Submit`](internal/service/claims.go#L23-L42). Тест [служебное поле …](internal/storage/postgres/claims_route_integration_test.go#L41): `status`, `user_id`, `decision` и неизвестное поле дают `400`, обращение не создаётся.
 
-| Случай | Код | Тело ответа |
+```sh
+go test -count=1 -v -tags=integration -run 'TestClaimSubmissionAndAccess/служебное' ./internal/storage/postgres
+```
+
+### D-03: SR-03, SR-04, SR-08
+
+[Транзакции](DESIGN-CASE.md#d-03-транзакционные-переходы-состояний): одобрение и выдача идут в одной транзакции и начинаются с `SELECT … FOR UPDATE` находки; частичный уникальный индекс допускает только одно `approved` на находку.
+
+**[SR-03](SECURITY_REQUIREMENTS.md), [T-03](THREAT-MODEL.md#угрозы): выдача только по одобренному обращению этой находки, иначе `409`.** Код: [условие в `Issue`](internal/service/decisions.go#L103). Тесты: [выдача по `pending`, `rejected` и повторная](internal/storage/postgres/decisions_route_integration_test.go#L48) - `409`, состояние не меняется; [обращение другой находки](internal/service/decisions_test.go#L75) - юнит-тест сервиса. Через API такой случай не подать: выдача принимает только ID обращения, поэтому несогласованные данные отдаёт заглушка репозитория.
+
+```sh
+go test -count=1 -v -tags=integration -run 'TestDecisionsAndIssuance/(pending|rejected|repeat_issuance)' ./internal/storage/postgres
+go test -count=1 -v -run TestIssueRefusesClaimOfAnotherItem ./internal/service
+```
+
+Контроль: если в [decisions.go:103](internal/service/decisions.go#L103) убрать `selected.ItemID != item.ID ||`, вторая команда падает в подтесте `approved_claim_of_another_item`. Вернуть код - `git restore internal/service/decisions.go`.
+
+**[SR-04](SECURITY_REQUIREMENTS.md), [T-04](THREAT-MODEL.md#угрозы): одну находку одобряют только одному претенденту.** Код: [`LockItem` с `FOR UPDATE`](internal/storage/postgres/decisions.go#L33-L43), [индекс «одно `approved` на находку»](migrations/000001_initial_schema.up.sql#L60-L62). Тест [`TestConcurrentApprovalOnlyOneSucceeds`](internal/storage/postgres/decisions_route_integration_test.go#L139): 20 раз по два одновременных одобрения разных обращений, каждый раз один `200` и один `409`, в базе одно `approved`. Разбор - [цепочка SR-04](#цепочка-sr-04-m2).
+
+```sh
+go test -count=1 -v -tags=integration -run TestConcurrentApprovalOnlyOneSucceeds ./internal/storage/postgres
+```
+
+**[SR-08](SECURITY_REQUIREMENTS.md), [T-08](THREAT-MODEL.md#угрозы): выдача сохраняется целиком или не сохраняется совсем.** Код: [`Issue`](internal/service/decisions.go#L81-L124) в [транзакции](internal/storage/postgres/transaction.go#L24-L37). Тест [`TestIssuanceRollbackAfterInsertedRow`](internal/storage/postgres/decisions_route_integration_test.go#L199): принудительный сбой после вставки записи о выдаче даёт `500` без подробностей, записи о выдаче нет, состояния прежние; после снятия сбоя выдача проходит.
+
+```sh
+go test -count=1 -v -tags=integration -run TestIssuanceRollbackAfterInsertedRow ./internal/storage/postgres
+```
+
+### D-04: SR-09
+
+[Пароли и подбор](DESIGN-CASE.md#d-04-хранение-паролей-и-ограничение-подбора): `bcrypt` со стоимостью 12, соль хранится в самом хеше; после 5 неудач учётная запись блокируется на 15 минут, и `429` приходит до проверки пароля. `argon2id` не взяли: у него три параметра, которые пришлось бы подбирать и обосновывать самим. Принятая цена - посторонний может на 15 минут закрыть вход владельцу учётной записи.
+
+**[SR-09](SECURITY_REQUIREMENTS.md), [T-09](THREAT-MODEL.md#угрозы): пароли не хранятся в открытом виде, подбор ограничен.** Код: [`HashPassword`](internal/service/users.go#L52-L58), [блокировка до проверки пароля](internal/service/auth.go#L87-L90), [чтение записи `FOR UPDATE`](internal/storage/postgres/users.go#L69-L86). Тесты: [`TestPasswordStorage`](internal/storage/postgres/users_integration_test.go#L31) - в базе 60-байтовый хеш с префиксом `$2a$12$`, у одинаковых паролей хеши разные; [`TestLockoutAfterRepeatedFailures`](internal/storage/postgres/lockout_integration_test.go#L26) - после 5 неудач верный пароль не даёт токена; [`TestLoginAnswersTooManyRequestsWhileLocked`](internal/httpapi/auth_test.go#L115) - на блокировку вход отвечает `429`.
+
+```sh
+go test -count=1 -v -tags=integration -run 'TestPasswordStorage|TestLockoutAfterRepeatedFailures' ./internal/storage/postgres
+go test -count=1 -v -run TestLoginAnswersTooManyRequestsWhileLocked ./internal/httpapi
+```
+
+## 3. Подтверждение свойств
+
+### Цепочка SR-05, M1
+
+| | |
+| --- | --- |
+| Вид | подтверждение уже обеспеченного свойства, код продукта не менялся |
+| Версия | `e192bbf`; почему результат относится к кандидату - [связь версий](docs/checks/candidate/README.md#связь-с-результатами-на-более-ранних-версиях) |
+| Разбор | [chain-SR-05.md](docs/checks/chain-SR-05.md): свойство, механизм, условия, проверки, контрольное ослабление, границы |
+| Вывод тестов | [chain-SR-05-2026-12-06-e192bbf.txt](docs/checks/chain-SR-05-2026-12-06-e192bbf.txt): юнит- и интеграционные тесты, прогон с ослаблением (`FAIL`) и после возврата кода |
+| Повторить | [SR-05 в разделе 2](#d-02-sr-05-sr-06) |
+
+T-05 → SR-05 → D-02: пользователь не получает `private_marks` и `storage_location` ни в каталоге, ни в своём обращении - до и после одобрения.
+
+| Тезис | Где |
+| --- | --- |
+| Состав ответа выбирается по роли из серверной сессии, а не по данным запроса | [`Claims.Card`](internal/service/claims.go#L44-L49), [обработчик](internal/httpapi/claims.go#L93-L96) |
+| Первый уровень: запрос для пользователя не выбирает закрытые колонки | [`claimPublicItemColumns`](internal/storage/postgres/claims.go#L17-L18), [`ByIDForUser`](internal/storage/postgres/claims.go#L69-L77), для каталога - [`itemPublicColumns`](internal/storage/postgres/items.go#L88) |
+| Второй уровень: в публичной структуре закрытых полей нет, и она же вложена в обращение | [`ItemPublicResponse`](internal/httpapi/dto/dto.go#L17-L24), [`ClaimResponse`](internal/httpapi/dto/dto.go#L45-L53) |
+| Негативные тесты: каталог, своё обращение до и после одобрения - полей нет; у сотрудника они есть, то есть данные в БД действительно заполнены | [каталог](internal/storage/postgres/items_route_integration_test.go#L111), [до одобрения](internal/storage/postgres/claims_route_integration_test.go#L82), [после одобрения](internal/storage/postgres/decisions_route_integration_test.go#L69) |
+| Тест различает нарушение: при подмене `ClaimPublic` → `ClaimFull` подтест падает | раздел 5 цепочки |
+| Уровни независимы: при подмене имена полей появились, но значения пустые - их не выбрал запрос | раздел 5 цепочки |
+| Не проверено: уровень запроса для обращений отдельно, доступ к БД в обход приложения | раздел 6 цепочки |
+
+### Цепочка SR-04, M2
+
+| | |
+| --- | --- |
+| Вид | подтверждение уже обеспеченного свойства, код продукта не менялся |
+| Версия | `1b2aba0`; почему результат относится к кандидату - [связь версий](docs/checks/candidate/README.md#связь-с-результатами-на-более-ранних-версиях) |
+| Разбор | [chain-SR-04.md](docs/checks/chain-SR-04.md): свойство, механизм, условия, проверки, контрольные ослабления, границы |
+| Вывод тестов | [chain-SR-04-2026-12-06-1b2aba0.txt](docs/checks/chain-SR-04-2026-12-06-1b2aba0.txt): базовый прогон и прогоны с ослаблениями |
+| Повторить | [SR-04 в разделе 2](#d-03-sr-03-sr-04-sr-08) |
+
+T-04 → SR-04 → D-03: из двух одновременных одобрений разных обращений на одну находку проходит одно, второе получает `409`, его обращение остаётся `pending`.
+
+| Тезис | Где |
+| --- | --- |
+| Одобрение - одна транзакция | [`Decisions.Approve`](internal/service/decisions.go#L24-L52), [`InDecision`](internal/storage/postgres/transaction.go#L24-L37) |
+| Сначала блокируется находка, поэтому второй запрос ждёт и видит уже новое состояние | [`LockItem`, `FOR UPDATE`](internal/storage/postgres/decisions.go#L33-L43) |
+| Состояния проверяются под блокировкой | [decisions.go:39](internal/service/decisions.go#L39) |
+| Последний рубеж - индекс «одно `approved` на находку»; нарушение `23505` превращается в `409` | [миграция](migrations/000001_initial_schema.up.sql#L60-L62), [`mapDecisionWrite`](internal/storage/postgres/decisions.go#L140-L149) |
+| Негативный тест: 20 повторов на двух независимых пулах - каждый раз один `200` и один `409`, в БД одно `approved` | [`TestConcurrentApprovalOnlyOneSucceeds`](internal/storage/postgres/decisions_route_integration_test.go#L139) |
+| Тест различает нарушение: без `FOR UPDATE` он зелёный, свойство держит индекс; без блокировки и индекса - `200, 200` | раздел 5 цепочки |
+| Не проверено: больше двух запросов, отказ PostgreSQL | раздел 6 цепочки |
+
+### Остальные проверки требований
+
+| Что | Версия | Где |
 | --- | --- | --- |
-| нет действующего токена | `401` | `{"error":{"code":"unauthorized","message":"требуется действующий токен сессии"}}` |
-| находки нет, идентификатор не число или находка недоступна этой роли | `404` | `{"error":{"code":"not_found","message":"находка не найдена"}}` |
+| Сводная приёмка SR-01…SR-09: сборка и тесты, затем 32 запроса к стенду от трёх учётных записей; по каждому SR - какие тесты и какие запросы его подтверждают | `087a943` | [acceptance-2026-12-05-087a943.md](docs/checks/acceptance-2026-12-05-087a943.md) |
+| Проход по ролям на стенде для SR-01, SR-02, SR-05 и SR-07 | `610dfeb` | [DAST](docs/checks/dast/README.md#сопоставление-с-требованиями) |
+| Отзыв роли (SR-07) и выдача по обращению другой находки (SR-03) | `61d9ca0` | [gaps-2026-12-07-61d9ca0.md](docs/checks/gaps-2026-12-07-61d9ca0.md) |
+| Все тесты на кандидате | `61d9ca0` | [проверки кандидата](docs/checks/candidate/README.md) |
+| Независимое воспроизведение стенда участником, который его не делал | `fdd393b` | [reproduction-2026-12-01.md](docs/checks/reproduction-2026-12-01.md) |
 
-Пустой каталог отдаётся как `[]`. Карточка находки, недоступной роли, и несуществующая находка отвечают одинаково, поэтому по ответу нельзя установить, существует ли запись: пользователь, запросивший зарезервированную находку, получает `404`.
+Результаты на ранних версиях относятся к кандидату, потому что код, от которого они зависят, с тех пор не менялся. Что именно менялось и что переносится - в [связи версий](docs/checks/candidate/README.md#связь-с-результатами-на-более-ранних-версиях).
 
-### Подача и просмотр обращений
+## 4. Автоматизированные проверки
 
-Пользователь подаёт обращение только на доступную находку. Автор берётся из сессии, состояние `pending` назначает сервер:
+### Цепочка AVC-01, M1
 
-```powershell
-Invoke-RestMethod -Method Post http://localhost:8080/api/claims -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"item_id":1,"ownership_marks":"царапина на корпусе","loss_circumstances":"оставил в читальном зале"}'
-```
+| | |
+| --- | --- |
+| Вид | сигнал gosec `G112` подтверждён тестом и исправлен; находка [F-01](FINDINGS.md#f-01-http-сервер-не-ограничивает-время-чтения-заголовков) |
+| Разбор | [avc-01.md](docs/checks/avc-01.md) |
+| Вывод тестов | [avc-01-2026-12-06-b8dbb64.txt](docs/checks/avc-01-2026-12-06-b8dbb64.txt): тест до исправления (`FAIL`) и после (`PASS`), регрессионный прогон, стенд |
+| Повторить | `go test -count=1 -v -run TestServerClosesConnectionWithUnfinishedHeaders ./cmd/server` - `PASS`, в журнале теста `server closed the connection with unfinished headers after 5s` |
 
-В теле принимаются только `item_id`, `ownership_marks` и `loss_circumstances`. Служебное или неизвестное поле даёт `400` без создания записи. Недоступная находка и повторное обращение того же пользователя дают `409`.
+| Тезис | Где |
+| --- | --- |
+| Сигнал: у `http.Server` не задан `ReadHeaderTimeout` (`2cac59a`) | [отчёт до](docs/checks/sast/gosec-2026-12-06-2cac59a.json) |
+| Достижим без учётной записи: заголовки читаются раньше проверки сессии | avc-01, «Интерпретация» |
+| Негативный тест: соединение с недосланными заголовками должно закрыться не позже 10 с. До исправления (`09477a8`) - `FAIL`, после (`b8dbb64`) - `PASS`, закрыто через 5 с | [тест](cmd/server/main_test.go#L19), разделы 1–2 вывода |
+| Исправление: четыре таймаута | [константы](cmd/server/main.go#L21-L28), [`newServer`](cmd/server/main.go#L107-L116) |
+| Повторный gosec: было 7 сигналов, стало 6, `G112` нет | [отчёт после](docs/checks/sast/gosec-2026-12-06-b8dbb64.json) |
+| Пропажа сигнала сама ничего не доказывает: правило смотрит только, заданы ли поля. Свойство доказывает тест | avc-01, «Повторный прогон» |
+| Возврат причины CI ловит дважды: шаг `gosec gate` и тот же тест | [красный прогон](docs/checks/ci/README.md#красный-прогон) |
+| Не проверено: массовая атака, лимиты соединений | avc-01, «Ограничения вывода» |
 
-```powershell
-Invoke-RestMethod http://localhost:8080/api/claims -Headers @{ Authorization = "Bearer $token" }
-Invoke-RestMethod http://localhost:8080/api/claims/1 -Headers @{ Authorization = "Bearer $token" }
-```
+### Цепочка AVC-02, M2
 
-Обычный пользователь получает только свои обращения; чужое и отсутствующее отвечают одинаково `404`. Во вложенной находке нет `storage_location` и `private_marks`. Сотрудник видит все обращения и может отфильтровать список: `GET /api/claims?item_id=1`.
+| | |
+| --- | --- |
+| Вид | сигнал gosec `G104` подтверждён тестом и исправлен; находка [F-02](FINDINGS.md#f-02-ошибки-записи-http-ответа-не-обрабатываются) |
+| Разбор | [avc-02.md](docs/checks/avc-02.md) |
+| Повторить | `go test -count=1 -v -run TestWriteJSONLogsResponseWriteFailure ./internal/httpapi` - `PASS` |
 
-### Решение по обращению и выдача
+| Тезис | Где |
+| --- | --- |
+| Сигнал: результат записи тела ответа игнорировался (`eb3a18e`) | avc-02, «Исходный сценарий» |
+| Негативный тест: `Write` возвращает ошибку, она должна попасть в журнал. До исправления - `FAIL` | [`TestWriteJSONLogsResponseWriteFailure`](internal/httpapi/responses_test.go#L29) |
+| Исправление: всё тело ответа пишется через `writeBody` (`4a1ca7f`) | [`writeBody`](internal/httpapi/responses.go#L53-L62) |
+| Повторный gosec: `G104` нет | [отчёт](docs/checks/sast/gosec-2026-12-06-avc02.txt) |
+| Не проверено: доставка по настоящей сети | avc-02, «Вывод и границы» |
 
-Только сотрудник может одобрить, отклонить обращение или подтвердить выдачу:
+### Классы проверок
 
-```text
-POST /api/claims/{id}/approve
-POST /api/claims/{id}/reject
-POST /api/claims/{id}/issue
-```
+| Класс | Инструмент | Результат | Находки | Сохранено |
+| --- | --- | --- | --- | --- |
+| SAST | gosec v2.30.0, staticcheck v0.8.2 | три причины: две исправлены, одна ложная; staticcheck чист | F-01, F-02, F-03 | [sast](docs/checks/sast/README.md) |
+| Секреты | gitleaks v8.30.1, файлы и история всех веток | находок нет | - | [secrets](docs/checks/secrets/README.md) |
+| SCA | govulncheck v1.10.0 | на Go 1.26.4 - 14 вызываемых уязвимостей стандартной библиотеки, на Go 1.26.11 - нет | F-04 | [deps](docs/checks/deps/README.md) |
+| SBOM | cyclonedx-gomod v1.12.0 | 8 модулей и `std`, сверены с образом; это состав, а не перечень уязвимостей | - | [bom.json](docs/checks/sbom/bom-2026-12-06-691a589.json) |
+| Образ | Trivy 0.77.0 | 28 уязвимостей пакетов Alpine, из них 7 High; в бинарниках приложения нет | F-05, открыта | [image](docs/checks/image/README.md) |
+| DAST | ZAP 2.17.1 baseline без токена и с токеном; проход по ролям | два предупреждения Low и две ручные находки, все исправлены; повтор чистый | F-06, F-07, F-08 | [dast](docs/checks/dast/README.md) |
 
-Одобрение допустимо для обращения `pending` на доступную находку: обращение становится `approved`, находка - `reserved`. Отклонение переводит `pending` в `rejected`, не меняя находку. Выдача допустима только по одобренному обращению зарезервированной находки; после неё находка становится `issued`, выбранное обращение - `completed`, остальные незавершённые обращения - `rejected`. Недопустимый или повторный переход возвращает `409` без частичных изменений.
+Пробелы каждого класса - в [сводке реестра](FINDINGS.md#сводка-по-классам-проверок).
 
-## Текущий объём
+Повторный запуск из корня репозитория:
 
-Реализован основной сквозной сценарий учёта находок: вход, регистрация и просмотр находок, подача и просмотр обращений, решения сотрудника и выдача. Данные хранятся в PostgreSQL; API доступен через Docker Compose или при ручном запуске. Защитные проверки и фактические границы покрытия перечислены в разделе [Проверка](#проверка).
-
-Функциональная граница версии и исключения описаны в [паспорте проекта](PROJECT.md#2-граница-продукта). Условия допуска, свидетельства и остаточные риски собраны в [решении о выпуске](RELEASE-DECISION.md).
-
-## Проверка
-
-```powershell
-go test ./...
-go test -tags=integration ./...
-go build ./...
-go vet ./...
-```
-
-Интеграционные тесты (`-tags=integration`) требуют PostgreSQL и переменную `PVKG_TEST_DSN` с отдельной базой - как её создать, описано в разделе [Ручной запуск PostgreSQL и миграций](#ручной-запуск-postgresql-и-миграций). Проверка гонок: `go test -race -tags=integration ./...` (нужны CGO и C-компилятор). Сводный прогон критериев приёмки SR-01…SR-09 тестами и запросами к стенду на одной версии - [docs/checks/acceptance-2026-12-05-087a943.md](docs/checks/acceptance-2026-12-05-087a943.md).
-
-[GitHub Actions](https://github.com/vputt/rbpo_pvkg/actions) запускает эти проверки при каждом push и отдельно собирает Docker-образ без публикации. Вывод сборки и тестов сохраняется в артефакте `build-test-<commit>` вместе с полным хешем проверенного коммита.
-
-Job `image` запускает Trivy 0.77.0 для собранного образа. Версия сканера, digest образа и JSON-отчёт доступны в артефакте `image-scan-<commit>`.
-
-Юнит-тесты контрактов [internal/httpapi/dto](internal/httpapi/dto/convert_test.go) ищут в готовом JSON имена и значения закрытых полей находки - в карточке, в каталоге и во вложенном объекте обращения - и отдельно проверяют, что сотруднику полная карточка возвращается целиком. Тесты хелпера разбора [internal/httpapi/decode_test.go](internal/httpapi/decode_test.go) закрывают неизвестное и служебное поле, второе значение JSON в теле, превышение размера, неразбираемое тело и то, что подробности разбора остаются на сервере. Тесты пакета `internal/config` проверяют значения по умолчанию, чтение заданных значений, ошибку при отсутствии `PVKG_DB_DSN`, отказ от некорректных значений и то, что строка подключения не попадает в текст ошибок. Для проверки гонок: go test -race ./... (требуются CGO и C-компилятор).
-
-Тест [cmd/server](cmd/server/main_test.go) поднимает HTTP-сервер с настройками продукта, открывает соединение, присылает только часть заголовков и проверяет, что сервер закрывает его по таймауту чтения заголовков, через 5 с. Поэтому `go test ./...` идёт на несколько секунд дольше. Разбор находки и проверки — в [цепочке AVC-01](docs/checks/avc-01.md).
-
-Первую часть критерия SR-09 закрывают юнит-тесты пакета `internal/service` (в хранилище уходит хеш, а не пароль; два хеша одного пароля различаются; пустой пароль и неизвестная роль отклоняются; пароль длиннее 72 байт отклоняется) и интеграционные `TestPasswordStorage` и `TestLoginFailureCounters`. Стоимость хеширования измеряется бенчмарком:
-
-```powershell
-go test -run '^$' -bench VerifyPassword ./internal/service
-```
-
-Вход проверяют юнит-тесты обработчика (токен и срок в ответе, одинаковое тело при неизвестном логине и неверном пароле, `400` на неизвестное поле и на неразбираемое тело, отсутствие подробностей базы в `500`) и интеграционные `TestLoginStoresOnlyTokenHash` и `TestLoginRefusesInvalidCredentials`.
-
-Ограничение подбора проверяют интеграционные тесты `TestLockoutAfterRepeatedFailures` (пять неудач, `429` на верный пароль, попытки во время блокировки её не продлевают, после истечения срока вход проходит), `TestSuccessfulLoginClearsFailures` и два теста параллельных попыток, из которых второй - `TestConcurrentFailuresAfterExpiredLockKeepTheCount` - падает, если убрать `FOR UPDATE` из чтения записи.
-
-SR-07 проверяет [TestRequestIdentityComesFromTheServer](internal/storage/postgres/identity_integration_test.go) на настоящем `POST /api/items` с роутером, сервисом и PostgreSQL. Отсутствующий, произвольный и истёкший токены дают `401`; роль `user`, в том числе с подставленными `user_id` и `role`, — `403`. После смены роли на `staff` прежний токен позволяет создать находку с автором из сессии; лишнее поле `created_by` отклоняется с `400`. В БД проверяется, что запись создал только разрешённый запрос. После отзыва роли `staff → user` прежний токен снова получает `403`. Юнит-тесты middleware проверяют разбор `Authorization`, отказ до обработчика и отсутствие защищённого маршрута без проверки сессии.
-
-Работоспособность процесса проверяется запросом `/health`, доступность базы - запросом `/ready`. Интеграционный тест применяет миграции и проверяет схему. Маршруты находок проверяются на настоящей базе тестами регистрации и каталога. `TestClaimSubmissionAndAccess` проверяет SR-06, SR-02 и оставшуюся часть SR-05: служебные поля не создают запись, автор и состояние назначаются сервером, повторная подача и недоступная находка дают `409`, чужое обращение скрыто тем же `404`, список ограничен владельцем, закрытые поля не попадают пользователю.
-
-`TestDecisionsAndIssuance` проверяет допустимые и запрещённые решения, выдачу и повторную команду. Выдачу по одобренному обращению другой находки через API не запросить, этот случай проверяет юнит-тест сервиса `TestIssueRefusesClaimOfAnotherItem`. `TestConcurrentApprovalOnlyOneSucceeds` двадцать раз запускает два одобрения через независимые подключения и подтверждает ровно один успешный результат. `TestIssuanceRollbackAfterInsertedRow` вносит сбой после вставки выдачи и через другое подключение проверяет полный откат.
-
-### Статический анализ
-
-Анализаторы запускаются из корня репозитория через `go run` с закреплённой версией, отдельно их устанавливать не нужно. Проверяется весь Go-код вместе с тестами и файлами под тегом `integration`:
-
-```powershell
+```sh
 go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -tests -tags=integration ./...
 go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags=integration ./...
-```
-
-Оба инструмента завершаются с ненулевым кодом, если нашли сигналы. Область, конфигурация, ограничения охвата и сохранённые отчёты на конкретной версии - в [docs/checks/sast](docs/checks/sast/README.md).
-
-### Поиск секретов
-
-`gitleaks` проверяет и текущие файлы, и всю историю репозитория по всем ссылкам. Значения найденного маскируются, в отчёт они не попадают:
-
-```powershell
 go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir . --redact
 go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . --log-opts="--all" --redact
-```
-
-Код возврата 1 означает, что найдено возможное значение секрета. Охват, ограничения вывода и сохранённые отчёты - в [docs/checks/secrets](docs/checks/secrets/README.md).
-
-### Зависимости и состав продукта
-
-`govulncheck` ищет известные уязвимости в используемых модулях и в стандартной библиотеке Go, которой выполняется проверка. Поэтому версию Go задают такой же, как в `Dockerfile`. `cyclonedx-gomod` формирует SBOM в формате CycloneDX:
-
-```sh
-GOTOOLCHAIN=go1.26.11 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 -show verbose,version ./...
+GOTOOLCHAIN=go1.26.11 go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 GOTOOLCHAIN=go1.26.11 go run github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0 mod -std -json -output bom.json .
 ```
 
-В PowerShell вместо префикса перед командами выполняется `$env:GOTOOLCHAIN = "go1.26.11"`. Код возврата 3 у `govulncheck` (у `go run` — 1) означает, что найдена уязвимость, до которой доходит код продукта. Обе команды выполняются и в CI, результаты попадают в артефакт прогона. Разбор находок, привязка SBOM к коммиту и образу и расхождения с составом образа — в [docs/checks/deps](docs/checks/deps/README.md).
+Ожидается:
 
-### Анализаторы в автоматическом прогоне
+- gosec - шесть `G101` из F-03 и код 1;
+- staticcheck - пустой вывод;
+- gitleaks - `no leaks found`. Локальный `dir` найдёт ещё пароли в `.env`, но в репозитории этого файла нет;
+- govulncheck - `No vulnerabilities found.`
 
-Задание `analysis` в [ci.yml](.github/workflows/ci.yml) на каждом push запускает те же версии и команды, что описаны выше. gitleaks проверяет файлы и историю всех веток репозитория на GitHub: задание забирает полную историю. gosec проверяет весь Go-код вместе с тестами, staticcheck — тоже. Все шаги выполняются, даже если какой-то упал. Отчёты `gitleaks-dir.json`, `gitleaks-git.json`, `gosec.json` и `staticcheck.txt` вместе с `commit.txt` попадают в артефакт `analysis-<commit>`. Артефакты и журналы прогонов GitHub по умолчанию хранит 90 дней, поэтому значимые отчёты сохраняются в `docs/checks/`.
+Команды Trivy и ZAP - в [image](docs/checks/image/README.md) и [dast](docs/checks/dast/README.md#воспроизведение). Защитные заголовки из F-06 и F-07 без стенда проверяет тест: `go test -count=1 -v -run TestEveryResponseCarriesProtectiveHeaders ./internal/httpapi` - пять подтестов `PASS`.
 
-Локально `gitleaks dir .` смотрит и неотслеживаемые файлы, в том числе `.env` с настоящими паролями стенда, и сообщает о них. В CI таких файлов нет.
+### CI
 
-Когда прогон неуспешен:
+| Задание | Что делает | Что роняет прогон |
+| --- | --- | --- |
+| `build-test` | сборка, vet, юнит- и интеграционные тесты на PostgreSQL 17, SBOM, govulncheck | упавший тест; уязвимость, до которой доходит код |
+| `analysis` | gitleaks по файлам и истории, gosec, staticcheck | любая находка gitleaks или staticcheck; любой сигнал gosec, кроме `G101` |
+| `image` | сборка образа, Trivy | ничего, только отчёт (F-05) |
 
-| Проверка | Задание | Роняет прогон | Только сообщает |
+Почему `G101` не роняет прогон:
+
+- все шесть его сигналов ложные (F-03);
+- важность в gosec расходится с нашими решениями: ложный `G101` помечен HIGH, исправленный `G112` - MEDIUM.
+
+Число `G101` выводится в сводку прогона, с предупреждением, если оно не 6. Правило проверено на зелёном и красном прогонах - [ci](docs/checks/ci/README.md). GitHub хранит артефакты 90 дней, поэтому значимые отчёты скопированы в `docs/checks/`; артефакты прогона на кандидате - в [docs/checks/candidate](docs/checks/candidate/README.md).
+
+### Реестр находок
+
+Полный разбор - [FINDINGS.md](FINDINGS.md).
+
+| | Что | Источник | Состояние |
 | --- | --- | --- | --- |
-| gitleaks | `analysis` | любая находка в файлах или в истории | — |
-| gosec | `analysis` | любой сигнал, кроме `G101` | `G101`: число сигналов в сводке прогона и предупреждение, если оно отличается от 6, разобранных в [F-03](FINDINGS.md#f-03-gosec-принимает-учебные-строки-и-названия-за-учётные-данные); все сигналы — в отчёте |
-| staticcheck | `analysis` | любое замечание | — |
-| govulncheck | `build-test` | уязвимость, до которой доходит код продукта (код 3) | уязвимости в импортируемых пакетах и модулях без вызова |
-| Trivy | `image` | — (шаг без `--exit-code`) | все сигналы по образу; разбор — [F-05](FINDINGS.md#f-05-уязвимости-пакетов-runtime-образа-alpine) |
+| [F-01](FINDINGS.md#f-01-http-сервер-не-ограничивает-время-чтения-заголовков) | сервер не ограничивал время чтения заголовков | gosec `G112` | исправлено, `b8dbb64` |
+| [F-02](FINDINGS.md#f-02-ошибки-записи-http-ответа-не-обрабатываются) | ошибки записи ответа не обрабатывались | gosec `G104` | исправлено, `4a1ca7f` |
+| [F-03](FINDINGS.md#f-03-gosec-принимает-учебные-строки-и-названия-за-учётные-данные) | учебные строки приняты за учётные данные | gosec `G101` ×6 | ложные, оставлены без `#nosec` |
+| [F-04](FINDINGS.md#f-04-сборка-использовала-уязвимую-стандартную-библиотеку-go-1264) | уязвимая стандартная библиотека Go 1.26.4 | govulncheck | исправлено, `691a589` |
+| [F-05](FINDINGS.md#f-05-уязвимости-пакетов-runtime-образа-alpine) | уязвимости пакетов Alpine | Trivy | **открыта** |
+| [F-06](FINDINGS.md#f-06-ответы-api-без-защитных-заголовков) | нет `nosniff` и `Cross-Origin-Resource-Policy` | ZAP | исправлено, `610dfeb` |
+| [F-07](FINDINGS.md#f-07-ответы-с-токеном-и-личными-данными-не-запрещали-кеширование) | ответы с токеном не запрещали кеширование | вручную, при DAST | исправлено, `610dfeb` |
+| [F-08](FINDINGS.md#f-08-стенд-публиковал-порты-на-всех-адресах-хоста) | порты стенда открыты на всех адресах | вручную | исправлено, `610dfeb` |
 
-Почему так:
-- **Важность в gosec не совпадает с нашими решениями.** Ложные `G101` помечены HIGH, а исправленные причины ниже: `G112` — MEDIUM, `G104` — LOW. Порог «падать на HIGH» ронял бы каждый прогон на ложных сигналах и пропускал бы возврат исправленного.
-- **Поэтому прогон падает на любом сигнале gosec, кроме одного правила.** Все срабатывания этого правила разобраны как ложные. Других сигналов сейчас нет, так что любой новый — это регрессия или новая находка, и её нужно внести в реестр до мержа.
-- **`G101` не отключён.** Он остаётся в отчёте, а настоящие секреты ловит gitleaks, который падает на любой находке. Новый `G101` виден по предупреждению о числе сигналов. Если один сигнал заменить другим, число не изменится — это ограничение правила.
-- **staticcheck сейчас чист,** поэтому любое его замечание новое.
+### Индекс свидетельств
 
-Проверка правила на зелёном прогоне и на прогоне с возвращённой причиной AVC-01 описана в [docs/checks/ci](docs/checks/ci/README.md).
+[EVIDENCE.md](EVIDENCE.md) связывает блокирующие G-01…G-04, неблокирующее G-05, обе цепочки AVC и классы проверок с результатами на кандидате `61d9ca0` и прямо называет оставшиеся пробелы.
 
-### Проверка работающего приложения
+## 5. Решение о выпуске
 
-Работающий стенд проверяется двумя способами:
-- **ZAP** (`zap-baseline.py`, пассивные правила) в сети Compose по адресу `http://app:8080`, без токена и с токеном пользователя;
-- **проход по ролям** скриптом `docs/checks/dast/requests.sh`.
+[Решение о выпуске](RELEASE-DECISION.md) допускает только локальный учебный стенд. G-01–G-04 выполнены и блокируют выпуск при нарушении: доступ, закрытые данные, согласованность выдачи и защита входа. G-05 не выполнено и не блокирует эту область: в образе остаются исправляемые уязвимости Alpine. Поэтому выпуск условный: M2 обновляет пакеты образа, повторяет Trivy и запуск стенда и принимает новое решение до 2026-12-14. Открытая F-05, блокировка входа владельца, кража действующего токена, отсутствие отмены одобрения и пределы охвата проверок разобраны в решении.
 
-Команды, область, охват и результаты до и после исправления описаны в [docs/checks/dast](docs/checks/dast/README.md).
+## 6. Вклад участников и использование ИИ
 
-Все ответы API несут `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` и `Cross-Origin-Resource-Policy: same-origin`. Порты стенда опубликованы только на `127.0.0.1`, поэтому с других машин сети стенд недоступен.
+| Участник | Подтверждение свойства | Автоматизированная проверка |
+| --- | --- | --- |
+| M1 | [SR-05](#цепочка-sr-05-m1) | [AVC-01](#цепочка-avc-01-m1) |
+| M2 | [SR-04](#цепочка-sr-04-m2) | [AVC-02](#цепочка-avc-02-m2) |
+
+Весь вклад по кускам - [CONTRIBUTIONS.md](CONTRIBUTIONS.md). Использование ИИ и проверка его результатов людьми - [AI_USAGE.md](AI_USAGE.md).
