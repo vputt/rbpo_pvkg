@@ -1,5 +1,5 @@
-Дата: 2026-12-07 12:25 UTC
-Коммит: ba41bcb8a8df072c11ea33ecf300c683a7116e9d
+Дата: 2026-12-07 14:03 UTC
+Коммит: 61d9ca029ac98f6949189f34d794f36e9834cbb3
 Рабочее дерево: 0 изменённых отслеживаемых файлов
 Go: go version go1.26.11 darwin/arm64
 PostgreSQL: 17.12 (сервис db стенда Docker Compose, отдельная база pvkg_test)
@@ -10,7 +10,7 @@ PostgreSQL: 17.12 (сервис db стенда Docker Compose, отдельна
     main_test.go:68: server closed the connection with unfinished headers after 5s, sent ""
 --- PASS: TestServerClosesConnectionWithUnfinishedHeaders (5.00s)
 PASS
-ok  	github.com/vputt/rbpo_pvkg/cmd/server	5.422s
+ok  	github.com/vputt/rbpo_pvkg/cmd/server	6.163s
 === RUN   TestLoadAppliesDefaults
 --- PASS: TestLoadAppliesDefaults (0.00s)
 === RUN   TestLoadReadsEnvironment
@@ -18,23 +18,23 @@ ok  	github.com/vputt/rbpo_pvkg/cmd/server	5.422s
 === RUN   TestLoadWithoutDBDSN
 --- PASS: TestLoadWithoutDBDSN (0.00s)
 === RUN   TestLoadRejectsBadValues
-=== RUN   TestLoadRejectsBadValues/срок_сессии_не_длительность
-=== RUN   TestLoadRejectsBadValues/срок_сессии_не_больше_нуля
-=== RUN   TestLoadRejectsBadValues/срок_блокировки_отрицательный
 === RUN   TestLoadRejectsBadValues/порог_попыток_не_число
 === RUN   TestLoadRejectsBadValues/порог_попыток_не_больше_нуля
 === RUN   TestLoadRejectsBadValues/порог_попыток_задан_длительностью
+=== RUN   TestLoadRejectsBadValues/срок_сессии_не_длительность
+=== RUN   TestLoadRejectsBadValues/срок_сессии_не_больше_нуля
+=== RUN   TestLoadRejectsBadValues/срок_блокировки_отрицательный
 --- PASS: TestLoadRejectsBadValues (0.00s)
-    --- PASS: TestLoadRejectsBadValues/срок_сессии_не_длительность (0.00s)
-    --- PASS: TestLoadRejectsBadValues/срок_сессии_не_больше_нуля (0.00s)
-    --- PASS: TestLoadRejectsBadValues/срок_блокировки_отрицательный (0.00s)
     --- PASS: TestLoadRejectsBadValues/порог_попыток_не_число (0.00s)
     --- PASS: TestLoadRejectsBadValues/порог_попыток_не_больше_нуля (0.00s)
     --- PASS: TestLoadRejectsBadValues/порог_попыток_задан_длительностью (0.00s)
+    --- PASS: TestLoadRejectsBadValues/срок_сессии_не_длительность (0.00s)
+    --- PASS: TestLoadRejectsBadValues/срок_сессии_не_больше_нуля (0.00s)
+    --- PASS: TestLoadRejectsBadValues/срок_блокировки_отрицательный (0.00s)
 === RUN   TestLoadErrorsDoNotContainDSN
 --- PASS: TestLoadErrorsDoNotContainDSN (0.00s)
 PASS
-ok  	github.com/vputt/rbpo_pvkg/internal/config	0.601s
+ok  	github.com/vputt/rbpo_pvkg/internal/config	0.975s
 ?   	github.com/vputt/rbpo_pvkg/internal/domain	[no test files]
 === RUN   TestLoginReturnsToken
 --- PASS: TestLoginReturnsToken (0.00s)
@@ -47,7 +47,7 @@ ok  	github.com/vputt/rbpo_pvkg/internal/config	0.601s
 === RUN   TestLoginAnswersTooManyRequestsWhileLocked
 --- PASS: TestLoginAnswersTooManyRequestsWhileLocked (0.00s)
 === RUN   TestLoginHidesInternalError
-2026/12/07 15:25:35 вход: ERROR: relation "sessions" does not exist (SQLSTATE 42P01)
+2026/12/07 17:03:34 вход: ERROR: relation "sessions" does not exist (SQLSTATE 42P01)
 --- PASS: TestLoginHidesInternalError (0.00s)
 === RUN   TestLoginRouteIsAbsentWithoutHandlers
 --- PASS: TestLoginRouteIsAbsentWithoutHandlers (0.00s)
@@ -66,7 +66,7 @@ ok  	github.com/vputt/rbpo_pvkg/internal/config	0.601s
 === RUN   TestRegisterReportsDomainRefusal
 --- PASS: TestRegisterReportsDomainRefusal (0.00s)
 === RUN   TestRegisterHidesInternalError
-2026/12/07 15:25:35 регистрация находки: ERROR: relation "items" does not exist (SQLSTATE 42P01)
+2026/12/07 17:03:34 регистрация находки: ERROR: relation "items" does not exist (SQLSTATE 42P01)
 --- PASS: TestRegisterHidesInternalError (0.00s)
 === RUN   TestCatalogAndCardHidePrivateDataFromUser
 --- PASS: TestCatalogAndCardHidePrivateDataFromUser (0.00s)
@@ -79,8 +79,8 @@ ok  	github.com/vputt/rbpo_pvkg/internal/config	0.601s
 === RUN   TestCardAnswersNotFoundForMissingItem
 --- PASS: TestCardAnswersNotFoundForMissingItem (0.00s)
 === RUN   TestReadsHideInternalError
-2026/12/07 15:25:35 карточка находки: ERROR: relation "items" does not exist (SQLSTATE 42P01)
-2026/12/07 15:25:35 каталог находок: ERROR: relation "items" does not exist (SQLSTATE 42P01)
+2026/12/07 17:03:34 каталог находок: ERROR: relation "items" does not exist (SQLSTATE 42P01)
+2026/12/07 17:03:34 карточка находки: ERROR: relation "items" does not exist (SQLSTATE 42P01)
 --- PASS: TestReadsHideInternalError (0.00s)
 === RUN   TestAuthenticatePutsServerIdentityIntoContext
 --- PASS: TestAuthenticatePutsServerIdentityIntoContext (0.00s)
@@ -91,7 +91,7 @@ ok  	github.com/vputt/rbpo_pvkg/internal/config	0.601s
 === RUN   TestAuthenticateRejectsUnknownAndExpiredSession
 --- PASS: TestAuthenticateRejectsUnknownAndExpiredSession (0.00s)
 === RUN   TestAuthenticateHidesInternalError
-2026/12/07 15:25:35 проверка сессии: ERROR: relation "sessions" does not exist (SQLSTATE 42P01)
+2026/12/07 17:03:34 проверка сессии: ERROR: relation "sessions" does not exist (SQLSTATE 42P01)
 --- PASS: TestAuthenticateHidesInternalError (0.00s)
 === RUN   TestProtectedRouteIsAbsentWithoutSessionCheck
 --- PASS: TestProtectedRouteIsAbsentWithoutSessionCheck (0.00s)
@@ -122,7 +122,7 @@ ok  	github.com/vputt/rbpo_pvkg/internal/config	0.601s
 === RUN   TestHealthDoesNotPingDatabase
 --- PASS: TestHealthDoesNotPingDatabase (0.00s)
 PASS
-ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	0.974s
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	0.622s
 === RUN   TestPublicItemHidesStorageAndPrivateMarks
 --- PASS: TestPublicItemHidesStorageAndPrivateMarks (0.00s)
 === RUN   TestClaimResponseNestsOnlyPublicItem
@@ -132,11 +132,19 @@ ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	0.974s
 === RUN   TestFullItemKeepsPrivateDataForStaff
 --- PASS: TestFullItemKeepsPrivateDataForStaff (0.00s)
 PASS
-ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	0.784s
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	0.425s
 === RUN   TestSubmitAssignsAuthorAndPendingStatus
 --- PASS: TestSubmitAssignsAuthorAndPendingStatus (0.00s)
 === RUN   TestSubmitValidatesRequiredFieldsBeforeRepository
 --- PASS: TestSubmitValidatesRequiredFieldsBeforeRepository (0.00s)
+=== RUN   TestIssueRefusesClaimOfAnotherItem
+=== RUN   TestIssueRefusesClaimOfAnotherItem/approved_claim_of_the_locked_item_is_issued
+=== RUN   TestIssueRefusesClaimOfAnotherItem/approved_claim_of_another_item
+=== RUN   TestIssueRefusesClaimOfAnotherItem/claim_is_not_among_the_claims_of_the_locked_item
+--- PASS: TestIssueRefusesClaimOfAnotherItem (0.00s)
+    --- PASS: TestIssueRefusesClaimOfAnotherItem/approved_claim_of_the_locked_item_is_issued (0.00s)
+    --- PASS: TestIssueRefusesClaimOfAnotherItem/approved_claim_of_another_item (0.00s)
+    --- PASS: TestIssueRefusesClaimOfAnotherItem/claim_is_not_among_the_claims_of_the_locked_item (0.00s)
 === RUN   TestRegisterAssignsStatusAndAuthor
 --- PASS: TestRegisterAssignsStatusAndAuthor (0.00s)
 === RUN   TestRegisterOverwritesStatusAndAuthorFromRequest
@@ -152,18 +160,18 @@ ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	0.784s
 === RUN   TestCreateStoresHashInsteadOfPassword
 --- PASS: TestCreateStoresHashInsteadOfPassword (0.55s)
 === RUN   TestSamePasswordGetsDifferentHashes
---- PASS: TestSamePasswordGetsDifferentHashes (0.37s)
+--- PASS: TestSamePasswordGetsDifferentHashes (0.36s)
 === RUN   TestCreateRejectsInvalidInput
 --- PASS: TestCreateRejectsInvalidInput (0.00s)
 === RUN   TestHashPasswordRejectsLongPassword
 --- PASS: TestHashPasswordRejectsLongPassword (0.00s)
 PASS
-ok  	github.com/vputt/rbpo_pvkg/internal/service	1.157s
+ok  	github.com/vputt/rbpo_pvkg/internal/service	1.713s
 === RUN   TestClaimSubmissionAndAccess
-=== RUN   TestClaimSubmissionAndAccess/служебное_поле_status
-=== RUN   TestClaimSubmissionAndAccess/служебное_поле_user_id
 === RUN   TestClaimSubmissionAndAccess/служебное_поле_decision
 === RUN   TestClaimSubmissionAndAccess/служебное_поле_unknown
+=== RUN   TestClaimSubmissionAndAccess/служебное_поле_status
+=== RUN   TestClaimSubmissionAndAccess/служебное_поле_user_id
 === RUN   TestClaimSubmissionAndAccess/повторное_обращение_того_же_пользователя
 === RUN   TestClaimSubmissionAndAccess/обращение_на_зарезервированную_находку
 === RUN   TestClaimSubmissionAndAccess/пользователь_читает_своё_обращение_без_закрытых_полей
@@ -171,11 +179,11 @@ ok  	github.com/vputt/rbpo_pvkg/internal/service	1.157s
 === RUN   TestClaimSubmissionAndAccess/список_пользователя_содержит_только_свои_обращения
 === RUN   TestClaimSubmissionAndAccess/сотрудник_видит_все_обращения_и_полную_находку
 === RUN   TestClaimSubmissionAndAccess/без_токена
---- PASS: TestClaimSubmissionAndAccess (1.75s)
-    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_status (0.00s)
-    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_user_id (0.00s)
+--- PASS: TestClaimSubmissionAndAccess (1.73s)
     --- PASS: TestClaimSubmissionAndAccess/служебное_поле_decision (0.00s)
     --- PASS: TestClaimSubmissionAndAccess/служебное_поле_unknown (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_status (0.00s)
+    --- PASS: TestClaimSubmissionAndAccess/служебное_поле_user_id (0.00s)
     --- PASS: TestClaimSubmissionAndAccess/повторное_обращение_того_же_пользователя (0.00s)
     --- PASS: TestClaimSubmissionAndAccess/обращение_на_зарезервированную_находку (0.00s)
     --- PASS: TestClaimSubmissionAndAccess/пользователь_читает_своё_обращение_без_закрытых_полей (0.00s)
@@ -187,27 +195,27 @@ ok  	github.com/vputt/rbpo_pvkg/internal/service	1.157s
 === RUN   TestDecisionsAndIssuance/user_cannot_approve
 === RUN   TestDecisionsAndIssuance/pending_cannot_be_issued
 === RUN   TestDecisionsAndIssuance/owner_reads_approved_claim_without_private_fields
-    decisions_route_integration_test.go:80: owner: {"claim_id":1,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","status":"reserved"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","created_at":"2026-12-07T15:25:39.359272+03:00"}
-    decisions_route_integration_test.go:81: staff: {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"reserved","created_by":1,"created_at":"2026-12-07T15:25:39.356431+03:00"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-07T15:25:40.118128+03:00","created_at":"2026-12-07T15:25:39.359272+03:00"}
+    decisions_route_integration_test.go:80: owner: {"claim_id":1,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","status":"reserved"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","created_at":"2026-12-07T17:03:38.155093+03:00"}
+    decisions_route_integration_test.go:81: staff: {"claim_id":1,"user_id":2,"item":{"item_id":1,"category":"телефон","public_description":"чёрный смартфон","found_place":"читальный зал","found_at":"2026-12-01T13:30:00+03:00","storage_location":"сейф 7, полка 3","private_marks":"гравировка ВМ-114","status":"reserved","created_by":1,"created_at":"2026-12-07T17:03:38.151547+03:00"},"ownership_marks":"метка A","loss_circumstances":"утрата A","status":"approved","decided_by":1,"decided_at":"2026-12-07T17:03:38.920554+03:00","created_at":"2026-12-07T17:03:38.155093+03:00"}
+=== RUN   TestDecisionsAndIssuance/repeat_approval
 === RUN   TestDecisionsAndIssuance/second_approval
 === RUN   TestDecisionsAndIssuance/reject_approved
-=== RUN   TestDecisionsAndIssuance/repeat_approval
 === RUN   TestDecisionsAndIssuance/rejected_cannot_be_issued
 === RUN   TestDecisionsAndIssuance/repeat_issuance
 --- PASS: TestDecisionsAndIssuance (2.32s)
     --- PASS: TestDecisionsAndIssuance/user_cannot_approve (0.01s)
     --- PASS: TestDecisionsAndIssuance/pending_cannot_be_issued (0.01s)
     --- PASS: TestDecisionsAndIssuance/owner_reads_approved_claim_without_private_fields (0.00s)
+    --- PASS: TestDecisionsAndIssuance/repeat_approval (0.00s)
     --- PASS: TestDecisionsAndIssuance/second_approval (0.00s)
     --- PASS: TestDecisionsAndIssuance/reject_approved (0.00s)
-    --- PASS: TestDecisionsAndIssuance/repeat_approval (0.00s)
     --- PASS: TestDecisionsAndIssuance/rejected_cannot_be_issued (0.00s)
     --- PASS: TestDecisionsAndIssuance/repeat_issuance (0.00s)
 === RUN   TestConcurrentApprovalOnlyOneSucceeds
---- PASS: TestConcurrentApprovalOnlyOneSucceeds (1.85s)
+--- PASS: TestConcurrentApprovalOnlyOneSucceeds (1.82s)
 === RUN   TestIssuanceRollbackAfterInsertedRow
-2026/12/07 15:25:43 выдача находки: sensitive forced failure after issuance insert
---- PASS: TestIssuanceRollbackAfterInsertedRow (1.74s)
+2026/12/07 17:03:42 выдача находки: sensitive forced failure after issuance insert
+--- PASS: TestIssuanceRollbackAfterInsertedRow (1.75s)
 === RUN   TestRequestIdentityComesFromTheServer
 === RUN   TestRequestIdentityComesFromTheServer/no_token
 === RUN   TestRequestIdentityComesFromTheServer/arbitrary_string_as_token
@@ -215,23 +223,25 @@ ok  	github.com/vputt/rbpo_pvkg/internal/service	1.157s
 === RUN   TestRequestIdentityComesFromTheServer/identity_planted_into_the_request_changes_nothing
 === RUN   TestRequestIdentityComesFromTheServer/role_change_is_seen_by_the_next_request
 === RUN   TestRequestIdentityComesFromTheServer/service_fields_in_the_body_are_refused
+=== RUN   TestRequestIdentityComesFromTheServer/role_revocation_is_seen_by_the_next_request
 === RUN   TestRequestIdentityComesFromTheServer/expired_session
---- PASS: TestRequestIdentityComesFromTheServer (0.62s)
+--- PASS: TestRequestIdentityComesFromTheServer (0.63s)
     --- PASS: TestRequestIdentityComesFromTheServer/no_token (0.00s)
     --- PASS: TestRequestIdentityComesFromTheServer/arbitrary_string_as_token (0.00s)
     --- PASS: TestRequestIdentityComesFromTheServer/role_from_the_database_decides,_not_the_request (0.00s)
     --- PASS: TestRequestIdentityComesFromTheServer/identity_planted_into_the_request_changes_nothing (0.00s)
     --- PASS: TestRequestIdentityComesFromTheServer/role_change_is_seen_by_the_next_request (0.01s)
     --- PASS: TestRequestIdentityComesFromTheServer/service_fields_in_the_body_are_refused (0.00s)
+    --- PASS: TestRequestIdentityComesFromTheServer/role_revocation_is_seen_by_the_next_request (0.00s)
     --- PASS: TestRequestIdentityComesFromTheServer/expired_session (0.00s)
 === RUN   TestItemStoreSavesWholeCardAndAssignsIdentity
---- PASS: TestItemStoreSavesWholeCardAndAssignsIdentity (0.24s)
+--- PASS: TestItemStoreSavesWholeCardAndAssignsIdentity (0.25s)
 === RUN   TestItemStoreReportsMissingCard
 --- PASS: TestItemStoreReportsMissingCard (0.04s)
 === RUN   TestItemStoreListsEmptyCatalogAsEmptySlice
 --- PASS: TestItemStoreListsEmptyCatalogAsEmptySlice (0.04s)
 === RUN   TestItemStoreRefusesUnknownStatus
---- PASS: TestItemStoreRefusesUnknownStatus (0.26s)
+--- PASS: TestItemStoreRefusesUnknownStatus (0.24s)
 === RUN   TestStaffOnlyItemRegistration
 === RUN   TestStaffOnlyItemRegistration/staff_registers_the_card
 === RUN   TestStaffOnlyItemRegistration/обычный_пользователь
@@ -258,7 +268,7 @@ ok  	github.com/vputt/rbpo_pvkg/internal/service	1.157s
 === RUN   TestCatalogHidesPrivateDataFromUser/сотрудник_видит_все_находки_целиком
 === RUN   TestCatalogHidesPrivateDataFromUser/без_токена_-_401
 === RUN   TestCatalogHidesPrivateDataFromUser/неизвестная_находка_-_404_обеим_ролям
---- PASS: TestCatalogHidesPrivateDataFromUser (1.18s)
+--- PASS: TestCatalogHidesPrivateDataFromUser (1.17s)
     --- PASS: TestCatalogHidesPrivateDataFromUser/каталог_пользователя_без_закрытых_сведений (0.00s)
     --- PASS: TestCatalogHidesPrivateDataFromUser/зарезервированная_находка_в_каталог_пользователя_не_попадает (0.00s)
     --- PASS: TestCatalogHidesPrivateDataFromUser/карточка_пользователю_без_закрытых_сведений (0.00s)
@@ -267,25 +277,25 @@ ok  	github.com/vputt/rbpo_pvkg/internal/service	1.157s
     --- PASS: TestCatalogHidesPrivateDataFromUser/без_токена_-_401 (0.00s)
     --- PASS: TestCatalogHidesPrivateDataFromUser/неизвестная_находка_-_404_обеим_ролям (0.00s)
 === RUN   TestLockoutAfterRepeatedFailures
---- PASS: TestLockoutAfterRepeatedFailures (1.58s)
+--- PASS: TestLockoutAfterRepeatedFailures (1.57s)
 === RUN   TestSuccessfulLoginClearsFailures
---- PASS: TestSuccessfulLoginClearsFailures (1.55s)
+--- PASS: TestSuccessfulLoginClearsFailures (1.64s)
 === RUN   TestConcurrentFailuresKeepTheCount
---- PASS: TestConcurrentFailuresKeepTheCount (1.37s)
+--- PASS: TestConcurrentFailuresKeepTheCount (1.36s)
 === RUN   TestConcurrentFailuresAfterExpiredLockKeepTheCount
---- PASS: TestConcurrentFailuresAfterExpiredLockKeepTheCount (1.36s)
+--- PASS: TestConcurrentFailuresAfterExpiredLockKeepTheCount (1.37s)
 === RUN   TestInitialSchema
---- PASS: TestInitialSchema (0.04s)
+--- PASS: TestInitialSchema (0.05s)
 === RUN   TestLoginStoresOnlyTokenHash
---- PASS: TestLoginStoresOnlyTokenHash (0.62s)
+--- PASS: TestLoginStoresOnlyTokenHash (0.61s)
 === RUN   TestLoginRefusesInvalidCredentials
-    sessions_integration_test.go:93: wrong password: 189ms, unknown login: 184ms
+    sessions_integration_test.go:93: wrong password: 190ms, unknown login: 182ms
 --- PASS: TestLoginRefusesInvalidCredentials (0.80s)
 === RUN   TestPasswordStorage
---- PASS: TestPasswordStorage (1.35s)
+--- PASS: TestPasswordStorage (1.39s)
 === RUN   TestLoginFailureCounters
---- PASS: TestLoginFailureCounters (0.24s)
+--- PASS: TestLoginFailureCounters (0.25s)
 PASS
-ok  	github.com/vputt/rbpo_pvkg/internal/storage/postgres	21.232s
+ok  	github.com/vputt/rbpo_pvkg/internal/storage/postgres	21.486s
 
 Код выхода: 0

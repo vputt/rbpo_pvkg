@@ -86,6 +86,15 @@ func TestRequestIdentityComesFromTheServer(t *testing.T) {
 		}
 	})
 
+	t.Run("role revocation is seen by the next request", func(t *testing.T) {
+		if _, err := pool.Exec(ctx, `UPDATE users SET role = $2 WHERE id = $1`, user.ID, domain.RoleUser); err != nil {
+			t.Fatalf("revoke the role: %v", err)
+		}
+		if code := protectedCall(router, "Bearer "+login.Token, itemRequestBody).Code; code != http.StatusForbidden {
+			t.Fatalf("status = %d, want %d with the same token right after the revocation", code, http.StatusForbidden)
+		}
+	})
+
 	t.Run("expired session", func(t *testing.T) {
 		if _, err := pool.Exec(ctx, `UPDATE sessions SET expires_at = CURRENT_TIMESTAMP - interval '1 second'`); err != nil {
 			t.Fatalf("expire the session: %v", err)
