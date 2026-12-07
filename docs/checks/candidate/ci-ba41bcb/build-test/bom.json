@@ -1,0 +1,268 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3c153834-3b2f-4c64-898a-8b73b1e76662",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T11:18:03Z",
+    "tools": [
+      {
+        "vendor": "CycloneDX",
+        "name": "cyclonedx-gomod",
+        "version": "v1.12.0",
+        "hashes": [
+          {
+            "alg": "MD5",
+            "content": "a9b8843141bfe3ddc9f0370a5dfe8684"
+          },
+          {
+            "alg": "SHA-1",
+            "content": "87a30f066bace21852eb58c9b87174e74a30e0ac"
+          },
+          {
+            "alg": "SHA-256",
+            "content": "ab5b41c790ee42bc804c626eb71fc5c0aa3dc88d9ba1699f99a1e14574f5c7e1"
+          },
+          {
+            "alg": "SHA-384",
+            "content": "13ed13b1ed22b266afe06ccc603bf5c07e97ba7c42d43767c73ff68cc63026978d139882ddb21d0e046b3074c7e77eb2"
+          },
+          {
+            "alg": "SHA-512",
+            "content": "b779fac8ea910ccbadc28273f78dd82f1354a99772a3e7ae16307fa8fe8c11ab7cd04f643e37f3ff97d595547ba84758d100a1e34b150b41e5c48b03c8293b01"
+          }
+        ],
+        "externalReferences": [
+          {
+            "url": "https://github.com/CycloneDX/cyclonedx-gomod",
+            "type": "vcs"
+          },
+          {
+            "url": "https://cyclonedx.org",
+            "type": "website"
+          }
+        ]
+      }
+    ],
+    "component": {
+      "bom-ref": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207111707-ba41bcb8a8df?type=module",
+      "type": "application",
+      "name": "github.com/vputt/rbpo_pvkg",
+      "version": "v0.0.0-20261207111707-ba41bcb8a8df",
+      "purl": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207111707-ba41bcb8a8df?goarch=amd64\u0026goos=linux\u0026type=module",
+      "externalReferences": [
+        {
+          "url": "https://github.com/vputt/rbpo_pvkg",
+          "type": "vcs"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:golang/github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa?type=module",
+      "type": "library",
+      "name": "github.com/jackc/pgerrcode",
+      "version": "v0.0.0-20220416144525-469b46aa5efa",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b3ee0c84243a62bce2b0aea1149517e7776b0d3e14b125b70c484a9f489fb87c"
+        }
+      ],
+      "purl": "pkg:golang/github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa?goarch=amd64\u0026goos=linux\u0026type=module",
+      "externalReferences": [
+        {
+          "url": "https://github.com/jackc/pgerrcode",
+          "type": "vcs"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0?type=module",
+      "type": "library",
+      "name": "github.com/jackc/pgpassfile",
+      "version": "v1.0.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ffa1e6ab2d774acdb30aaeb655d346f2d335c1c867f338d218e049ea2729b083"
+        }
+      ],
+      "purl": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0?goarch=amd64\u0026goos=linux\u0026type=module",
+      "externalReferences": [
+        {
+          "url": "https://github.com/jackc/pgpassfile",
+          "type": "vcs"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761?type=module",
+      "type": "library",
+      "name": "github.com/jackc/pgservicefile",
+      "version": "v0.0.0-20240606120523-5a60cdf6a761",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "882127a287bb525c0e418a4a16105a6cf322e1a3407e83833c414d8809c2971a"
+        }
+      ],
+      "purl": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761?goarch=amd64\u0026goos=linux\u0026type=module",
+      "externalReferences": [
+        {
+          "url": "https://github.com/jackc/pgservicefile",
+          "type": "vcs"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/jackc/pgx/v5@v5.13.0?type=module",
+      "type": "library",
+      "name": "github.com/jackc/pgx/v5",
+      "version": "v5.13.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1e5d3c93ae26694d27ad1c955046f00a72bafe04f412132bb40a811f3f7f800e"
+        }
+      ],
+      "purl": "pkg:golang/github.com/jackc/pgx/v5@v5.13.0?goarch=amd64\u0026goos=linux\u0026type=module",
+      "externalReferences": [
+        {
+          "url": "https://github.com/jackc/pgx",
+          "type": "vcs"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/jackc/puddle/v2@v2.2.3?type=module",
+      "type": "library",
+      "name": "github.com/jackc/puddle/v2",
+      "version": "v2.2.3",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7fc1e84442126f797978ef5ca0f80aed4de128b8561a890e155713865e63adaa"
+        }
+      ],
+      "purl": "pkg:golang/github.com/jackc/puddle/v2@v2.2.3?goarch=amd64\u0026goos=linux\u0026type=module",
+      "externalReferences": [
+        {
+          "url": "https://github.com/jackc/puddle",
+          "type": "vcs"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/crypto@v0.59.0?type=module",
+      "type": "library",
+      "name": "golang.org/x/crypto",
+      "version": "v0.59.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c52da386a61bccdae9be458fd984c37f84c9c01cb7ca4474de2f2f143c4473b7"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/crypto@v0.59.0?goarch=amd64\u0026goos=linux\u0026type=module"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/sync@v0.25.0?type=module",
+      "type": "library",
+      "name": "golang.org/x/sync",
+      "version": "v0.25.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7499e27ebd27315f3f4819c1bdda387921869eb7373b8145c7a22abed2dc991b"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/sync@v0.25.0?goarch=amd64\u0026goos=linux\u0026type=module"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/text@v0.44.0?type=module",
+      "type": "library",
+      "name": "golang.org/x/text",
+      "version": "v0.44.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "608b5da7f9903469ec9ab82971d039c90ddb9d1c427e8fd38ff881c865bd186a"
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/text@v0.44.0?goarch=amd64\u0026goos=linux\u0026type=module"
+    },
+    {
+      "bom-ref": "pkg:golang/std@go1.26.11?type=module",
+      "type": "library",
+      "name": "std",
+      "version": "go1.26.11",
+      "scope": "required",
+      "purl": "pkg:golang/std@go1.26.11?goarch=amd64\u0026goos=linux\u0026type=module"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:golang/github.com/vputt/rbpo_pvkg@v0.0.0-20261207111707-ba41bcb8a8df?type=module",
+      "dependsOn": [
+        "pkg:golang/github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa?type=module",
+        "pkg:golang/github.com/jackc/pgx/v5@v5.13.0?type=module",
+        "pkg:golang/golang.org/x/crypto@v0.59.0?type=module",
+        "pkg:golang/std@go1.26.11?type=module"
+      ]
+    },
+    {
+      "ref": "pkg:golang/github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa?type=module"
+    },
+    {
+      "ref": "pkg:golang/github.com/jackc/pgpassfile@v1.0.0?type=module"
+    },
+    {
+      "ref": "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761?type=module"
+    },
+    {
+      "ref": "pkg:golang/github.com/jackc/pgx/v5@v5.13.0?type=module",
+      "dependsOn": [
+        "pkg:golang/github.com/jackc/pgpassfile@v1.0.0?type=module",
+        "pkg:golang/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761?type=module",
+        "pkg:golang/github.com/jackc/puddle/v2@v2.2.3?type=module",
+        "pkg:golang/golang.org/x/sync@v0.25.0?type=module",
+        "pkg:golang/golang.org/x/text@v0.44.0?type=module"
+      ]
+    },
+    {
+      "ref": "pkg:golang/github.com/jackc/puddle/v2@v2.2.3?type=module",
+      "dependsOn": [
+        "pkg:golang/golang.org/x/sync@v0.25.0?type=module"
+      ]
+    },
+    {
+      "ref": "pkg:golang/golang.org/x/crypto@v0.59.0?type=module",
+      "dependsOn": [
+        "pkg:golang/golang.org/x/text@v0.44.0?type=module"
+      ]
+    },
+    {
+      "ref": "pkg:golang/golang.org/x/sync@v0.25.0?type=module"
+    },
+    {
+      "ref": "pkg:golang/golang.org/x/text@v0.44.0?type=module",
+      "dependsOn": [
+        "pkg:golang/golang.org/x/sync@v0.25.0?type=module"
+      ]
+    },
+    {
+      "ref": "pkg:golang/std@go1.26.11?type=module"
+    }
+  ]
+}
