@@ -1,0 +1,30 @@
+Go: go1.26.11
+Scanner: govulncheck@v1.10.0
+DB: https://vuln.go.dev
+DB updated: 2026-12-04 21:12:45 +0000 UTC
+
+Fetching vulnerabilities from the database...
+
+Checking the code against the vulnerabilities...
+
+The package pattern matched the following 8 root packages:
+  github.com/vputt/rbpo_pvkg/internal/config
+  github.com/vputt/rbpo_pvkg/internal/domain
+  github.com/vputt/rbpo_pvkg/internal/service
+  github.com/vputt/rbpo_pvkg/internal/storage/postgres
+  github.com/vputt/rbpo_pvkg/cmd/seed-users
+  github.com/vputt/rbpo_pvkg/internal/httpapi/dto
+  github.com/vputt/rbpo_pvkg/internal/httpapi
+  github.com/vputt/rbpo_pvkg/cmd/server
+Govulncheck scanned the following 9 modules and the go1.26.11 standard library:
+  github.com/vputt/rbpo_pvkg
+  github.com/jackc/pgerrcode@v0.0.0-20220416144525-469b46aa5efa
+  github.com/jackc/pgpassfile@v1.0.0
+  github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761
+  github.com/jackc/pgx/v5@v5.13.0
+  github.com/jackc/puddle/v2@v2.2.3
+  golang.org/x/crypto@v0.59.0
+  golang.org/x/sync@v0.25.0
+  golang.org/x/text@v0.44.0
+
+No vulnerabilities found.
