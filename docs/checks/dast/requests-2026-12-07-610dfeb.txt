@@ -1,0 +1,15 @@
+-     GET  /api/items                 401  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff
+-     GET  /api/claims                401  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff
+-     GET  /api/claims/1              401  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff
+user  POST /api/auth/login            200  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff
+staff POST /api/items                 201  private:yes  items:[4]  claims:[]  cache-control:no-store  nosniff:nosniff
+user  GET  /api/items                 200  private:no  items:[2,3,4]  claims:[]  cache-control:no-store  nosniff:nosniff
+user  GET  /api/items/4               200  private:no  items:[4]  claims:[]  cache-control:no-store  nosniff:nosniff
+staff GET  /api/items/4               200  private:yes  items:[4]  claims:[]  cache-control:no-store  nosniff:nosniff
+user  POST /api/items                 403  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff
+user  GET  /api/claims                200  private:no  items:[1]  claims:[1]  cache-control:no-store  nosniff:nosniff
+user  GET  /api/claims?user_id=3      200  private:no  items:[1]  claims:[1]  cache-control:no-store  nosniff:nosniff
+user  GET  /api/claims/1              200  private:no  items:[1]  claims:[1]  cache-control:no-store  nosniff:nosniff
+user  GET  /api/claims/2              404  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff
+staff GET  /api/claims                200  private:yes  items:[1]  claims:[1,2]  cache-control:no-store  nosniff:nosniff
+user  POST /api/claims/1/approve      403  private:no  items:[]  claims:[]  cache-control:no-store  nosniff:nosniff

@@ -516,3 +516,13 @@ GOTOOLCHAIN=go1.26.11 go run github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-
 - **staticcheck сейчас чист,** поэтому любое его замечание новое.
 
 Проверка правила на зелёном прогоне и на прогоне с возвращённой причиной AVC-01 описана в [docs/checks/ci](docs/checks/ci/README.md).
+
+### Проверка работающего приложения
+
+Работающий стенд проверяется двумя способами:
+- **ZAP** (`zap-baseline.py`, пассивные правила) в сети Compose по адресу `http://app:8080`, без токена и с токеном пользователя;
+- **проход по ролям** скриптом `docs/checks/dast/requests.sh`.
+
+Команды, область, охват и результаты до и после исправления описаны в [docs/checks/dast](docs/checks/dast/README.md).
+
+Все ответы API несут `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` и `Cross-Origin-Resource-Policy: same-origin`. Порты стенда опубликованы только на `127.0.0.1`, поэтому с других машин сети стенд недоступен.

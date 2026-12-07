@@ -1,0 +1,25 @@
+# aaf6e36 + новый файл internal/httpapi/router_test.go из 610dfeb, чистая выгрузка git archive aaf6e36
+$ go test -count=1 -run TestEveryResponseCarriesProtectiveHeaders ./internal/httpapi
+--- FAIL: TestEveryResponseCarriesProtectiveHeaders (0.00s)
+    --- FAIL: TestEveryResponseCarriesProtectiveHeaders/health (0.00s)
+        router_test.go:108: Cache-Control = "", want "no-store"
+        router_test.go:108: X-Content-Type-Options = "", want "nosniff"
+        router_test.go:108: Cross-Origin-Resource-Policy = "", want "same-origin"
+    --- FAIL: TestEveryResponseCarriesProtectiveHeaders/login_with_token (0.00s)
+        router_test.go:108: Cross-Origin-Resource-Policy = "", want "same-origin"
+        router_test.go:108: Cache-Control = "", want "no-store"
+        router_test.go:108: X-Content-Type-Options = "", want "nosniff"
+    --- FAIL: TestEveryResponseCarriesProtectiveHeaders/protected_route_without_token (0.00s)
+        router_test.go:108: Cache-Control = "", want "no-store"
+        router_test.go:108: X-Content-Type-Options = "", want "nosniff"
+        router_test.go:108: Cross-Origin-Resource-Policy = "", want "same-origin"
+    --- FAIL: TestEveryResponseCarriesProtectiveHeaders/unknown_path (0.00s)
+        router_test.go:108: Cache-Control = "", want "no-store"
+        router_test.go:108: Cross-Origin-Resource-Policy = "", want "same-origin"
+    --- FAIL: TestEveryResponseCarriesProtectiveHeaders/wrong_method (0.00s)
+        router_test.go:108: Cache-Control = "", want "no-store"
+        router_test.go:108: Cross-Origin-Resource-Policy = "", want "same-origin"
+FAIL
+FAIL	github.com/vputt/rbpo_pvkg/internal/httpapi	0.206s
+FAIL
+exit code: 1
