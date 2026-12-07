@@ -62,6 +62,56 @@ jobs:
           path: ci-results/
           if-no-files-found: error
 
+  # Правило неуспеха и его обоснование — README.md, раздел «Анализаторы в автоматическом прогоне».
+  # Шаги анализа выполняются все, даже если предыдущий упал: отчёт нужен целиком.
+  analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.26.11
+          cache: true
+      - name: Record checked commit
+        shell: bash
+        run: |
+          mkdir -p ci-results
+          printf '%s\n' "$GITHUB_SHA" > ci-results/commit.txt
+      - name: Secrets in files
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 dir . --redact --report-format json --report-path ci-results/gitleaks-dir.json
+      - name: Secrets in history
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . --log-opts="--all" --redact --report-format json --report-path ci-results/gitleaks-git.json
+      - name: gosec report
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet -tests -tags=integration -no-fail -fmt=json ./... | sed "s#$PWD/##g" > ci-results/gosec.json
+          jq -r '"gosec: \(.Issues | length)", (.Issues | group_by(.rule_id)[] | "- \(.[0].rule_id): \(length)")' ci-results/gosec.json | tee -a "$GITHUB_STEP_SUMMARY"
+          g101=$(jq '[.Issues[] | select(.rule_id == "G101")] | length' ci-results/gosec.json)
+          if [ "$g101" -ne 6 ]; then echo "::warning::G101: $g101 signals, F-03 classifies 6; classify the new ones in FINDINGS.md"; fi
+      - name: gosec gate
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet -tests -tags=integration -exclude=G101 ./...
+      - name: staticcheck
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: set -o pipefail; go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags=integration ./... 2>&1 | tee ci-results/staticcheck.txt
+      - name: Upload analysis reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-${{ github.sha }}
+          path: ci-results/
+          if-no-files-found: error
+
   image:
     runs-on: ubuntu-latest
     steps:

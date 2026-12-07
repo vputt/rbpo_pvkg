@@ -1,0 +1,65 @@
+# Прогон 47758677361, ветка ci/analysis-red, коммит 2ef6dde60a96ea0709cf469f3342c65612492f47
+# Выдержка из журналов GitHub Actions: два упавших шага; метки времени и цветовые коды убраны.
+# Источник: gh run view 47758677361 --log --job <id задания>
+
+## Задание analysis, шаг «gosec gate»
+##[group]Run go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet -tests -tags=integration -exclude=G101 ./...
+go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 -quiet -tests -tags=integration -exclude=G101 ./...
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  GOTOOLCHAIN: local
+##[endgroup]
+Results:
+
+
+[/home/runner/work/rbpo_pvkg/rbpo_pvkg/cmd/server/main.go:101-104] - G112 (CWE-400): Potential Slowloris Attack because ReadHeaderTimeout is not configured in the http.Server (Confidence: LOW, Severity: MEDIUM)
+    100: func newServer(addr string, handler http.Handler) *http.Server {
+  > 101: 	return &http.Server{
+  > 102: 		Addr:    addr,
+  > 103: 		Handler: handler,
+  > 104: 	}
+    105: }
+
+Autofix: 
+
+[/home/runner/work/rbpo_pvkg/rbpo_pvkg/cmd/server/main.go:101-104] - G112 (CWE-400): Potential Slowloris Attack because ReadHeaderTimeout is not configured in the http.Server (Confidence: LOW, Severity: MEDIUM)
+    100: func newServer(addr string, handler http.Handler) *http.Server {
+  > 101: 	return &http.Server{
+  > 102: 		Addr:    addr,
+  > 103: 		Handler: handler,
+  > 104: 	}
+    105: }
+
+Autofix: 
+
+Summary:
+  Gosec  : dev
+  Files  : 70
+  Lines  : 7115
+  Nosec  : 0
+  Issues : 2
+
+exit status 1
+##[error]Process completed with exit code 1.
+
+## Задание build-test, шаг «Unit tests»
+##[group]Run set -o pipefail; go test ./... 2>&1 | tee ci-results/unit-tests.txt
+set -o pipefail; go test ./... 2>&1 | tee ci-results/unit-tests.txt
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  PVKG_TEST_DSN: ***localhost:5432/pvkg_test?sslmode=disable
+  GOTOOLCHAIN: local
+##[endgroup]
+?   	github.com/vputt/rbpo_pvkg/cmd/seed-users	[no test files]
+--- FAIL: TestServerClosesConnectionWithUnfinishedHeaders (10.01s)
+    main_test.go:63: connection with unfinished headers is still open after 10s
+FAIL
+FAIL	github.com/vputt/rbpo_pvkg/cmd/server	10.013s
+ok  	github.com/vputt/rbpo_pvkg/internal/config	(cached)
+?   	github.com/vputt/rbpo_pvkg/internal/domain	[no test files]
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi	0.005s
+ok  	github.com/vputt/rbpo_pvkg/internal/httpapi/dto	(cached)
+ok  	github.com/vputt/rbpo_pvkg/internal/service	(cached)
+?   	github.com/vputt/rbpo_pvkg/internal/storage/postgres	[no test files]
+FAIL
+##[error]Process completed with exit code 1.
