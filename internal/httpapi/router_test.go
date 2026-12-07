@@ -7,6 +7,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/vputt/rbpo_pvkg/internal/service"
 )
 
 type pingFunc func(context.Context) error
@@ -61,6 +63,50 @@ func TestReady(t *testing.T) {
 			}
 			if strings.Contains(response.Body.String(), "secret") {
 				t.Fatal("response contains database error details")
+			}
+		})
+	}
+}
+
+func TestEveryResponseCarriesProtectiveHeaders(t *testing.T) {
+	router := NewRouter(Dependencies{
+		Auth:      NewAuthHandlers(&authStub{result: service.LoginResult{Token: "VG9rZW4"}}),
+		Items:     NewItemHandlers(&registrarStub{}),
+		Identify:  staffIdentity(1),
+		Readiness: pingFunc(func(context.Context) error { return nil }),
+	})
+	want := map[string]string{
+		"Cache-Control":                "no-store",
+		"X-Content-Type-Options":       "nosniff",
+		"Cross-Origin-Resource-Policy": "same-origin",
+	}
+
+	cases := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		status int
+	}{
+		{"health", http.MethodGet, "/health", "", http.StatusOK},
+		{"login with token", http.MethodPost, "/api/auth/login", `{"login":"demo-user","password":"right-password-0001"}`, http.StatusOK},
+		{"protected route without token", http.MethodGet, "/api/items", "", http.StatusUnauthorized},
+		{"unknown path", http.MethodGet, "/", "", http.StatusNotFound},
+		{"wrong method", http.MethodGet, "/api/auth/login", "", http.StatusMethodNotAllowed},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			request := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+			response := httptest.NewRecorder()
+			router.ServeHTTP(response, request)
+
+			if response.Code != tc.status {
+				t.Fatalf("status = %d, want %d", response.Code, tc.status)
+			}
+			for name, value := range want {
+				if got := response.Header().Get(name); got != value {
+					t.Errorf("%s = %q, want %q", name, got, value)
+				}
 			}
 		})
 	}

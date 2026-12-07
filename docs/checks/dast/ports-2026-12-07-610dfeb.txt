@@ -1,0 +1,15 @@
+$ docker compose -f <docker-compose.yml из aaf6e36> --project-directory . up -d   (образ приложения тот же)
+$ docker compose port app 8080; docker compose port db 5432
+0.0.0.0:8080
+0.0.0.0:55432
+$ nc -z <адрес хоста в локальной сети> 8080 / 55432
+port 8080 on LAN address: open
+port 55432 on LAN address: open
+
+$ docker compose up -d   (docker-compose.yml из 610dfeb)
+$ docker compose port app 8080; docker compose port db 5432
+127.0.0.1:8080
+127.0.0.1:55432
+$ nc -z <адрес хоста в локальной сети> 8080 / 55432
+port 8080 on LAN address: closed
+port 55432 on LAN address: closed

@@ -25,7 +25,7 @@ type Dependencies struct {
 	Readiness ReadinessChecker
 }
 
-func NewRouter(deps Dependencies) *http.ServeMux {
+func NewRouter(deps Dependencies) http.Handler {
 	router := http.NewServeMux()
 	router.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -71,5 +71,18 @@ func NewRouter(deps Dependencies) *http.ServeMux {
 			router.Handle("POST /api/claims/{id}/issue", authenticated(staffOnly(http.HandlerFunc(deps.Claims.Issue))))
 		}
 	}
-	return router
+	return withResponseHeaders(router)
+}
+
+// withResponseHeaders ставит заголовки всем ответам, включая 404 и 405 самого ServeMux:
+// ответы с токеном сессии и личными данными не сохраняются в кешах, браузер не угадывает
+// тип содержимого и не отдаёт ответ страницам других источников.
+func withResponseHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		header := w.Header()
+		header.Set("Cache-Control", "no-store")
+		header.Set("X-Content-Type-Options", "nosniff")
+		header.Set("Cross-Origin-Resource-Policy", "same-origin")
+		next.ServeHTTP(w, r)
+	})
 }

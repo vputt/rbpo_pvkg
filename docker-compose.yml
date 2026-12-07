@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-pvkg}
     ports:
-      - "${PVKG_DB_PORT:-55432}:5432"
+      - "127.0.0.1:${PVKG_DB_PORT:-55432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -48,7 +48,7 @@ services:
       PVKG_SEED_STAFF_LOGIN: ${PVKG_SEED_STAFF_LOGIN:-demo-staff}
       PVKG_SEED_STAFF_PASSWORD: ${PVKG_SEED_STAFF_PASSWORD:?set PVKG_SEED_STAFF_PASSWORD in .env}
     ports:
-      - "${PVKG_HTTP_PORT:-8080}:8080"
+      - "127.0.0.1:${PVKG_HTTP_PORT:-8080}:8080"
     restart: unless-stopped
 
 volumes:
